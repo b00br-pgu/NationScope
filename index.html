@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NationScope · Deep Country Comparison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0d10;
+    --bg-soft: #0f1114;
+    --bg-card: #14171b;
+    --bg-card-hover: #191d22;
+    --bg-elev: #1b1f24;
+    --line: #262a30;
+    --line-soft: #1d2126;
+    --text: #e8e9eb;
+    --text-dim: #9aa0a8;
+    --text-mute: #686f78;
+    --a: #4f7cff;
+    --a-2: #4f7cff;
+    --a-grad: #4f7cff;
+    --b: #d98a3d;
+    --b-2: #d98a3d;
+    --b-grad: #d98a3d;
+    --green: #4caf7d;
+    --yellow: #c9a227;
+    --red: #c1554a;
+    --winner: #4caf7d;
+    --shadow: 0 2px 8px rgba(0,0,0,0.3);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--bg);
+    min-height: 100vh;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-mute); }
+
+  a { color: var(--a-2); text-decoration: none; }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 24px 28px 80px; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 0; border-bottom: 1px solid var(--line); margin-bottom: 28px;
+    gap: 16px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 8px;
+    background: var(--bg-elev); border: 1px solid var(--line);
+    display: grid; place-items: center;
+    color: var(--text-dim);
+  }
+  .brand-text strong { font-size: 18px; letter-spacing: -0.01em; font-weight: 700; }
+  .brand-text span { display: block; font-size: 11px; color: var(--text-mute); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .top-stats { display: flex; gap: 18px; font-size: 11px; color: var(--text-mute); letter-spacing: 0.04em; text-transform: uppercase; }
+  .top-stats strong { color: var(--text); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 32px 0 16px; }
+  .hero h1 {
+    font-size: 34px; line-height: 1.2; letter-spacing: -0.015em; font-weight: 700;
+    color: var(--text);
+  }
+  .hero h1 .grad { color: var(--a); font-weight: 700; }
+  .hero p { color: var(--text-dim); font-size: 14px; max-width: 760px; margin-top: 10px; }
+  .hero .meta-line {
+    margin-top: 14px; font-size: 11.5px; color: var(--text-mute);
+    letter-spacing: 0.02em; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center;
+  }
+  .hero .meta-line strong { color: var(--text-dim); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+  .hero .meta-line .sep { color: var(--line); }
+
+  /* ---------- Search ---------- */
+  .unibar {
+    margin-top: 26px; background: var(--bg-card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px; position: relative;
+  }
+  .unibar .ic { color: var(--text-mute); flex-shrink: 0; }
+  .unibar input {
+    flex: 1; background: transparent; border: none; color: var(--text);
+    font-size: 15px; font-family: inherit; outline: none;
+  }
+  .unibar input::placeholder { color: var(--text-mute); }
+  .unibar .badge {
+    font-size: 11px; padding: 5px 11px; border-radius: 6px;
+    background: var(--bg-elev); color: var(--text-dim);
+    border: 1px solid var(--line); letter-spacing: 0.02em;
+    font-weight: 500;
+  }
+  .unibar .dropdown {
+    position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
+    max-height: 420px; overflow-y: auto; z-index: 60;
+    box-shadow: var(--shadow-lg);
+    display: none;
+  }
+  .unibar .dropdown.open { display: block; }
+  .unibar-row {
+    padding: 11px 16px; cursor: pointer; font-size: 14px;
+    border-bottom: 1px solid var(--line-soft);
+    display: grid; grid-template-columns: 36px 1fr auto auto; gap: 12px; align-items: center;
+  }
+  .unibar-row:last-child { border-bottom: none; }
+  .unibar-row:hover { background: var(--bg-card-hover); }
+  .unibar-row .flag { font-size: 22px; }
+  .unibar-row .nm { font-weight: 500; }
+  .unibar-row .cont-pill {
+    font-size: 10px; padding: 2px 8px; border-radius: 999px;
+    background: var(--bg); border: 1px solid var(--line); color: var(--text-dim);
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .unibar-row .meta { font-size: 11px; color: var(--text-mute); font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', monospace; }
+
+  /* ---------- Continent filter ---------- */
+  .cont-filter {
+    display: flex; gap: 6px; margin-top: 18px; flex-wrap: wrap; align-items: center;
+  }
+  .cont-filter .lbl {
+    font-size: 11px; color: var(--text-mute); letter-spacing: 0.08em;
+    text-transform: uppercase; margin-right: 6px;
+  }
+  .cont-chip {
+    font-size: 12px; padding: 7px 13px; border-radius: 999px;
+    background: var(--bg-card); border: 1px solid var(--line); color: var(--text-dim);
+    cursor: pointer; user-select: none; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .cont-chip:hover { color: var(--text); border-color: var(--a); }
+  .cont-chip.active {
+    background: var(--bg-elev);
+    border-color: var(--a); color: var(--text);
+  }
+  .cont-chip .ct { font-size: 10px; color: var(--text-mute); margin-left: 5px; font-family: 'JetBrains Mono', monospace; }
+
+  /* ---------- Pickers ---------- */
+  .pickers {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: start;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px; margin-top: 26px;
+  }
+  .picker { position: relative; }
+  .picker .lbl {
+    font-size: 11px; color: var(--text-mute); letter-spacing: 0.08em; text-transform: uppercase;
+    margin-bottom: 8px; display: flex; align-items: center; gap: 8px;
+  }
+  .picker .tag {
+    font-size: 10px; padding: 3px 8px; border-radius: 5px;
+    background: rgba(79, 124, 255, 0.18); color: var(--a); font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .picker.b .tag { background: rgba(217, 138, 61, 0.18); color: var(--b); }
+  .picker input {
+    width: 100%; background: var(--bg); border: 1px solid var(--line);
+    color: var(--text); padding: 13px 14px; border-radius: 10px; font-size: 15px;
+    font-family: inherit; font-weight: 500;
+  }
+  .picker input:focus { outline: none; border-color: var(--a); }
+  .picker.b input:focus { border-color: var(--b); }
+  .picker input::placeholder { color: var(--text-mute); font-weight: 400; }
+  .dropdown {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
+    max-height: 360px; overflow-y: auto; z-index: 50;
+    box-shadow: var(--shadow-lg);
+    display: none;
+  }
+  .dropdown.open { display: block; }
+  .drop-item {
+    padding: 10px 14px; cursor: pointer; font-size: 13px;
+    border-bottom: 1px solid var(--line-soft);
+    display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center;
+  }
+  .drop-item:last-child { border-bottom: none; }
+  .drop-item:hover, .drop-item.active { background: var(--bg-card-hover); }
+  .drop-item .nm { font-weight: 500; }
+  .drop-item .meta { font-size: 11px; color: var(--text-mute); white-space: nowrap; font-family: 'JetBrains Mono', monospace; }
+  .drop-empty { padding: 14px; text-align: center; color: var(--text-mute); font-size: 12px; }
+
+  .vs {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--bg-elev); border: 1px solid var(--line);
+    display: grid; place-items: center; font-weight: 700; font-size: 11px;
+    color: var(--text-dim); letter-spacing: 0.04em;
+    margin-top: 30px;
+    letter-spacing: 0.04em;
+  }
+
+  .quick { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .quick .chip {
+    font-size: 11px; padding: 4px 9px; border-radius: 999px;
+    background: var(--bg); border: 1px solid var(--line); color: var(--text-dim);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .quick .chip:hover { color: var(--text); border-color: var(--a); }
+  .picker.b .quick .chip:hover { border-color: var(--b); }
+
+  /* ---------- Result section ---------- */
+  .result { margin-top: 32px; display: none; }
+  .result.show { display: block; }
+
+  /* ---------- Head cards ---------- */
+  .head2up {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    margin-bottom: 22px;
+  }
+  .head-card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px; position: relative; overflow: hidden;
+    transition: all 0.2s;
+  }
+  .head-card.a { border-top: 3px solid var(--a); }
+  .head-card.b { border-top: 3px solid var(--b); }
+  .head-card.winner { box-shadow: 0 0 0 1px var(--winner) inset; }
+  .head-card .top-row {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 10px;
+  }
+  .head-card .flag-big {
+    font-size: 56px; line-height: 1; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+  }
+  .head-card .pill {
+    font-size: 10px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line);
+    color: var(--text-mute); letter-spacing: 0.06em; text-transform: uppercase;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .head-card .name {
+    font-size: 28px; font-weight: 800; letter-spacing: -0.02em;
+    margin-top: 12px;
+  }
+  .head-card .sub {
+    font-size: 13px; color: var(--text-dim); margin-top: 4px;
+  }
+  .head-card .quick-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-soft);
+  }
+  .head-card .qs { text-align: center; }
+  .head-card .qs .v {
+    font-size: 14px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -0.01em;
+  }
+  .head-card .qs .l {
+    font-size: 9px; color: var(--text-mute); letter-spacing: 0.08em;
+    text-transform: uppercase; margin-top: 2px;
+  }
+  .head-card .info-row {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px;
+  }
+  .head-card .inf {
+    font-size: 10px; padding: 3px 8px; border-radius: 6px;
+    background: var(--bg); border: 1px solid var(--line-soft); color: var(--text-dim);
+  }
+
+  /* ---------- Category tabs ---------- */
+  .cat-tabs {
+    display: flex; gap: 4px; margin-top: 22px; margin-bottom: 14px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 5px; overflow-x: auto;
+  }
+  .cat-tab {
+    flex: 1; min-width: 110px;
+    font-size: 12px; padding: 9px 14px; border-radius: 8px;
+    background: transparent; border: none; color: var(--text-dim);
+    cursor: pointer; font-family: inherit; font-weight: 600;
+    transition: all 0.15s; text-align: center; letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .cat-tab:hover { color: var(--text); background: var(--bg-card-hover); }
+  .cat-tab.active {
+    background: var(--bg-elev);
+    color: var(--text);
+    box-shadow: 0 0 0 1px var(--line) inset;
+  }
+  .cat-tab .ic { vertical-align: -2px; margin-right: 5px; }
+
+  /* ---------- Compare grid ---------- */
+  .compare-grid {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 8px 22px 22px;
+  }
+
+  .mrow {
+    display: grid; grid-template-columns: 1fr 200px 1fr;
+    gap: 14px; align-items: center;
+    padding: 16px 0; border-bottom: 1px dashed var(--line-soft);
+  }
+  .mrow:last-child { border-bottom: none; }
+
+  .side { display: flex; flex-direction: column; gap: 6px; }
+  .side.a { align-items: flex-end; text-align: right; }
+  .side.b { align-items: flex-start; text-align: left; }
+
+  .val {
+    font-size: 20px; font-weight: 700; letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .val.win { color: var(--winner); }
+  .val.win::after { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--winner); margin-left: 6px; vertical-align: middle; }
+
+  .mbar-track {
+    width: 100%; max-width: 240px; height: 8px; background: var(--bg);
+    border-radius: 999px; overflow: hidden; border: 1px solid var(--line-soft);
+  }
+  .mbar { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+  .side.a .mbar { background: var(--a-grad); margin-left: auto; }
+  .side.b .mbar { background: var(--b-grad); }
+
+  .mcol { text-align: center; }
+  .mid-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--line);
+    display: grid; place-items: center; font-size: 16px;
+    margin: 0 auto 4px;
+  }
+  .mcol .lbl {
+    font-size: 11px; color: var(--text-mute);
+    letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600;
+  }
+  .diff-note {
+    font-size: 10px; color: var(--text-mute);
+    margin-top: 4px; letter-spacing: 0.04em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ---------- Composite score banner ---------- */
+  .composite-banner {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 22px; margin-top: 18px;
+  }
+  .cb-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+  .cb-head span:first-child { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-mute); font-weight: 700; }
+  .cb-note { font-size: 11.5px; color: var(--text-dim); }
+  .cb-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .cb-side { display: flex; flex-direction: column; gap: 6px; }
+  .cb-label { font-size: 13px; font-weight: 600; color: var(--text); }
+  .cb-track { height: 10px; background: var(--bg); border-radius: 5px; border: 1px solid var(--line-soft); overflow: hidden; }
+  .cb-fill { height: 100%; border-radius: 5px; transition: width 0.4s ease; }
+  .cb-fill.a { background: var(--a); }
+  .cb-fill.b { background: var(--b); }
+  .cb-num { font-size: 20px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .cb-lead { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line-soft); font-size: 12.5px; color: var(--text-dim); text-align: center; }
+  @media (max-width: 540px) { .cb-bars { grid-template-columns: 1fr; gap: 12px; } }
+  .verdict {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;
+    margin-top: 22px;
+  }
+  .vcard {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; text-align: center;
+  }
+  .vcard .lbl {
+    font-size: 11px; color: var(--text-mute); letter-spacing: 0.08em; text-transform: uppercase;
+    font-weight: 600;
+  }
+  .vcard .num {
+    font-size: 36px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .vcard.a .num { color: var(--a); }
+  .vcard.b .num { color: var(--b); }
+  .vcard.tie .num { color: var(--text-dim); }
+  .vcard .sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .vcard.win-ring {
+    box-shadow: 0 0 0 1px var(--winner) inset;
+  }
+
+  /* ---------- Radar + Rankings ---------- */
+  .viz-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px;
+  }
+  .viz-card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px;
+  }
+  .viz-card h3 {
+    font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-mute); margin-bottom: 4px; font-weight: 600;
+  }
+  .viz-card .sub { font-size: 12px; color: var(--text-dim); margin-bottom: 16px; }
+
+  /* ---------- Rankings ---------- */
+  .rank-list { display: flex; flex-direction: column; gap: 10px; }
+  .rank-row {
+    display: grid; grid-template-columns: 90px 1fr 56px; gap: 12px; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--line-soft);
+  }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-row .metric-name { font-size: 11px; color: var(--text-dim); letter-spacing: 0.02em; font-weight: 500; }
+  .rank-track {
+    height: 6px; background: var(--bg); border-radius: 3px; position: relative; overflow: hidden;
+  }
+  .rank-fill-a {
+    position: absolute; left: 0; top: 0; height: 100%;
+    background: var(--a-grad); border-radius: 3px; transition: width 0.5s ease;
+  }
+  .rank-fill-b {
+    position: absolute; left: 0; top: 0; height: 100%;
+    background: var(--b-grad); border-radius: 3px; transition: width 0.5s ease;
+  }
+  .rank-marker {
+    position: absolute; top: -2px; width: 2px; height: 10px;
+    background: var(--text-mute); border-radius: 1px;
+  }
+  .rank-row .rank-val {
+    font-size: 11px; text-align: right; color: var(--text); font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ---------- Facts ---------- */
+  .facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px; margin-top: 22px;
+  }
+  .fact {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; border-left: 3px solid var(--a);
+  }
+  .fact.b { border-left-color: var(--b); }
+  .fact.tie { border-left-color: var(--text-mute); }
+  .fact .who { font-size: 10px; color: var(--text-mute); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+  .fact .txt { font-size: 13px; margin-top: 6px; line-height: 1.5; }
+
+  /* ---------- Actions ---------- */
+  .actions {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px;
+    justify-content: center;
+  }
+  .actions button {
+    background: var(--bg-card); border: 1px solid var(--line); color: var(--text);
+    padding: 11px 18px; border-radius: 10px; font-size: 13px;
+    cursor: pointer; font-family: inherit; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: all 0.15s;
+  }
+  .actions button:hover { border-color: var(--a); transform: translateY(-1px); }
+  .actions button.primary {
+    background: var(--a);
+    border-color: var(--a); color: #fff;
+  }
+  .actions button.primary:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .actions button svg { width: 14px; height: 14px; }
+
+  /* ---------- Download dropdown ---------- */
+  .dl-wrap { position: relative; }
+  .dl-menu {
+    position: absolute; top: calc(100% + 10px); left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    min-width: 280px; background: var(--bg-card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 8px; z-index: 80;
+    box-shadow: var(--shadow-lg);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .dl-menu.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .dl-menu-head {
+    font-size: 10px; color: var(--text-mute); letter-spacing: 0.08em;
+    text-transform: uppercase; font-weight: 600; padding: 8px 10px 6px;
+  }
+  .dl-menu button {
+    width: 100%; justify-content: flex-start;
+    background: transparent; border: 1px solid transparent;
+    padding: 10px 10px; border-radius: 10px; text-align: left;
+  }
+  .dl-menu button:hover { background: var(--bg-card-hover); border-color: var(--line); transform: none; }
+  .dl-menu .dl-ico {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--bg-elev); border: 1px solid var(--line);
+    display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace; color: var(--a-2);
+  }
+  .dl-menu .dl-txt { display: flex; flex-direction: column; gap: 1px; }
+  .dl-menu .dl-txt strong { font-size: 13px; font-weight: 600; color: var(--text); }
+  .dl-menu .dl-txt em { font-style: normal; font-size: 11px; color: var(--text-mute); }
+
+  @media print {
+    body { background: #fff !important; color: #111 !important; }
+    .topbar, .unibar, .cont-filter, .pickers, .cat-tabs,
+    .actions, .similarResults, .empty, footer, #similarResults { display: none !important; }
+    .wrap { padding: 0 !important; max-width: none !important; }
+    .head-card, .compare-grid, .viz-card, .bench, .vcard, .fact {
+      background: #fff !important; border-color: #ddd !important; color: #111 !important;
+      box-shadow: none !important;
+    }
+    .head-card .flag-big { filter: none !important; }
+  }
+
+  /* ---------- Empty state ---------- */
+  .empty {
+    text-align: center; padding: 64px 20px; color: var(--text-dim);
+    background: var(--bg-card); border: 1px dashed var(--line); border-radius: 18px;
+    margin-top: 26px;
+  }
+  .empty h2 {
+    font-size: 19px; margin-top: 16px; color: var(--text);
+    letter-spacing: -0.01em; font-weight: 700;
+  }
+  .empty p { margin-top: 6px; font-size: 13px; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .empty-quick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .eq-chip {
+    font-size: 12.5px; padding: 8px 14px; border-radius: 8px;
+    background: var(--bg); border: 1px solid var(--line); color: var(--text-dim);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .eq-chip:hover { color: var(--text); border-color: var(--a); }
+
+  /* ---------- Region/world bench ---------- */
+  .bench {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px; margin-top: 22px;
+  }
+  .bench h3 {
+    font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-mute); margin-bottom: 4px; font-weight: 600;
+  }
+  .bench .sub { font-size: 12px; color: var(--text-dim); margin-bottom: 18px; }
+  .bench-table { width: 100%; border-collapse: collapse; }
+  .bench-table th, .bench-table td {
+    padding: 10px 8px; font-size: 12px; text-align: left;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .bench-table th {
+    font-size: 10px; color: var(--text-mute); letter-spacing: 0.06em;
+    text-transform: uppercase; font-weight: 600;
+  }
+  .bench-table td:nth-child(2), .bench-table td:nth-child(3), .bench-table td:nth-child(4), .bench-table td:nth-child(5) {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  }
+  .bench-table .a-col { color: var(--a); }
+  .bench-table .b-col { color: var(--b); }
+  .bench-table .region { color: var(--yellow); }
+  .bench-table .world { color: var(--text-dim); }
+  .bench-table .better-a { color: var(--a); font-weight: 700; }
+  .bench-table .better-b { color: var(--b); font-weight: 700; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    margin-top: 60px; padding-top: 28px; border-top: 1px solid var(--line);
+    color: var(--text-mute); font-size: 12px;
+  }
+  .footer-cols {
+    display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 28px;
+  }
+  .footer-col h4 {
+    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-dim); font-weight: 700; margin-bottom: 8px;
+  }
+  .footer-col p { line-height: 1.6; font-size: 12px; }
+  .footer-col ul { padding-left: 16px; }
+  .footer-col li { line-height: 1.7; font-size: 12px; margin-bottom: 2px; }
+  .footer-bottom {
+    margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line-soft);
+    text-align: center; font-size: 11.5px;
+  }
+  footer strong { color: var(--text-dim); }
+
+  /* ---------- Grid controls (per-capita / diff-only toggles) ---------- */
+  .grid-controls {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    padding: 12px 0 14px; border-bottom: 1px solid var(--line-soft); margin-bottom: 6px;
+  }
+  .switch-lbl {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    font-size: 12px; color: var(--text-dim); user-select: none;
+  }
+  .switch-lbl input { display: none; }
+  .switch-track {
+    width: 32px; height: 18px; border-radius: 999px; background: var(--bg-elev);
+    border: 1px solid var(--line); position: relative; transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .switch-thumb {
+    position: absolute; top: 1px; left: 1px; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--text-mute); transition: all 0.15s;
+  }
+  .switch-lbl input:checked + .switch-track { background: rgba(79,124,255,0.25); border-color: var(--a); }
+  .switch-lbl input:checked + .switch-track .switch-thumb { transform: translateX(14px); background: var(--a); }
+  .switch-txt { font-weight: 500; }
+  .grid-hint { font-size: 11px; color: var(--text-mute); margin-left: auto; }
+
+  .metric-source {
+    font-size: 9.5px; color: var(--text-mute); letter-spacing: 0.02em;
+    margin-top: 3px; font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ---------- Category scorecards ---------- */
+  .scorecards { margin-top: 22px; }
+  .scorecards h3 {
+    font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--text-mute); margin-bottom: 4px; font-weight: 600;
+  }
+  .scorecards .sub { font-size: 12px; color: var(--text-dim); margin-bottom: 14px; }
+  .score-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px;
+  }
+  .score-card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px;
+  }
+  .score-card .sc-cat { font-size: 11px; color: var(--text-mute); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600; margin-bottom: 10px; }
+  .score-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .score-row:last-child { margin-bottom: 0; }
+  .score-row .sr-name { font-size: 11.5px; width: 64px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); }
+  .score-row .sr-track { flex: 1; height: 7px; background: var(--bg); border-radius: 4px; overflow: hidden; border: 1px solid var(--line-soft); }
+  .score-row .sr-fill { height: 100%; border-radius: 4px; }
+  .score-row.a .sr-fill { background: var(--a); }
+  .score-row.b .sr-fill { background: var(--b); }
+  .score-row .sr-val { font-size: 11px; width: 30px; text-align: right; font-family: 'JetBrains Mono', monospace; color: var(--text); flex-shrink: 0; }
+  .score-card .sc-winner { font-size: 10.5px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line-soft); color: var(--text-mute); }
+  .score-card .sc-winner strong { color: var(--winner); }
+
+  /* ---------- Subscribe gate modal ---------- */
+  .gate-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(6,7,9,0.72); backdrop-filter: blur(2px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .gate-overlay.open { display: flex; }
+  .gate-modal {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 28px; max-width: 380px; width: 100%; text-align: center;
+    box-shadow: var(--shadow-lg);
+  }
+  .gate-icon {
+    width: 44px; height: 44px; border-radius: 50%; margin: 0 auto 14px;
+    background: var(--bg-elev); border: 1px solid var(--line);
+    display: grid; place-items: center; color: #d9463c;
+  }
+  .gate-modal h3 { font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+  .gate-modal p { font-size: 13px; color: var(--text-dim); margin-top: 8px; line-height: 1.55; }
+  .gate-sub-btn {
+    margin-top: 18px; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: #d9463c; color: #fff; padding: 12px 16px; border-radius: 10px;
+    font-size: 13.5px; font-weight: 600; text-decoration: none;
+  }
+  .gate-sub-btn:hover { filter: brightness(1.08); }
+  .gate-continue {
+    margin-top: 10px; width: 100%; background: var(--a); color: #fff; border: none;
+    padding: 11px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .gate-continue:hover { filter: brightness(1.08); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 920px) {
+    .pickers { grid-template-columns: 1fr; }
+    .vs { margin: 0 auto; }
+    .head2up { grid-template-columns: 1fr; }
+    .viz-grid { grid-template-columns: 1fr; }
+    .mrow { grid-template-columns: 1fr 70px 1fr; gap: 8px; }
+    .val { font-size: 16px; }
+    .verdict { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 36px; }
+    .footer-cols { grid-template-columns: 1fr; gap: 20px; }
+  }
+  @media (max-width: 540px) {
+    .wrap { padding: 16px; }
+    .top-stats { display: none; }
+    .mrow { grid-template-columns: 1fr 50px 1fr; }
+    .mbar-track { max-width: 100px; }
+    .head-card .quick-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9s1.3-6.4 3.8-9z"/></svg>
+      </div>
+      <div class="brand-text">
+        <strong>NationScope</strong>
+        <span>Country comparison data explorer</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <header class="hero">
+    <h1>Country <span class="grad">comparison</span> tool</h1>
+    <p>Side-by-side data on <strong style="color:var(--text);">195 UN-recognized nations</strong> across geography, demographics, economy, development, environment, and society — with regional/world benchmarks and a weighted composite score.</p>
+    <div class="meta-line">
+      <span><strong id="statCountries">195</strong> countries</span>
+      <span class="sep">·</span>
+      <span><strong id="statMetrics">22</strong> metrics</span>
+      <span class="sep">·</span>
+      <span>data current as of <strong>2023–2024</strong></span>
+      <span class="sep">·</span>
+      <span>sources: UN, World Bank, IMF, UNDP, ITU, RSF — see <a href="#methodology" style="color:var(--text-dim); text-decoration:underline;">methodology</a></span>
+    </div>
+  </header>
+
+  <!-- Universal search -->
+  <div class="unibar">
+    <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="uniSearch" type="text" placeholder="Search any country — USA · Japan · Brazil · Nigeria…" autocomplete="off" />
+    <span class="badge">Try: USA · Japan · Iceland</span>
+    <div class="dropdown" id="uniDrop"></div>
+  </div>
+
+  <!-- Continent filter -->
+  <div class="cont-filter">
+    <span class="lbl">Continent</span>
+    <span class="cont-chip active" data-cont="all">All <span class="ct" id="ctAll">195</span></span>
+    <span class="cont-chip" data-cont="Asia">Asia <span class="ct" id="ctAsia">49</span></span>
+    <span class="cont-chip" data-cont="Europe">Europe <span class="ct" id="ctEurope">44</span></span>
+    <span class="cont-chip" data-cont="Africa">Africa <span class="ct" id="ctAfrica">54</span></span>
+    <span class="cont-chip" data-cont="N. America">N. America <span class="ct" id="ctNA">23</span></span>
+    <span class="cont-chip" data-cont="S. America">S. America <span class="ct" id="ctSA">12</span></span>
+    <span class="cont-chip" data-cont="Oceania">Oceania <span class="ct" id="ctOc">14</span></span>
+  </div>
+
+  <!-- Pickers -->
+  <section>
+    <div class="pickers">
+      <div class="picker a">
+        <div class="lbl"><span class="tag">A</span> Country 1</div>
+        <input id="searchA" type="text" placeholder="Search or type country name…" autocomplete="off" />
+        <div class="dropdown" id="dropA"></div>
+        <div class="quick" id="quickA"></div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="picker b">
+        <div class="lbl"><span class="tag">B</span> Country 2</div>
+        <input id="searchB" type="text" placeholder="Search or type country name…" autocomplete="off" />
+        <div class="dropdown" id="dropB"></div>
+        <div class="quick" id="quickB"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <div class="result" id="result">
+
+    <!-- Country head cards -->
+    <div class="head2up">
+      <div class="head-card a" id="headA">
+        <div class="top-row">
+          <div class="flag-big" id="flagA">🌍</div>
+          <div class="pill" id="contA">—</div>
+        </div>
+        <div class="name" id="nameA">—</div>
+        <div class="sub" id="subA">—</div>
+        <div class="quick-stats">
+          <div class="qs"><div class="v" id="qa1">—</div><div class="l">Population</div></div>
+          <div class="qs"><div class="v" id="qa2">—</div><div class="l">GDP</div></div>
+          <div class="qs"><div class="v" id="qa3">—</div><div class="l">HDI</div></div>
+        </div>
+        <div class="info-row" id="infoA"></div>
+      </div>
+      <div class="head-card b" id="headB">
+        <div class="top-row">
+          <div class="flag-big" id="flagB">🌍</div>
+          <div class="pill" id="contB">—</div>
+        </div>
+        <div class="name" id="nameB">—</div>
+        <div class="sub" id="subB">—</div>
+        <div class="quick-stats">
+          <div class="qs"><div class="v" id="qb1">—</div><div class="l">Population</div></div>
+          <div class="qs"><div class="v" id="qb2">—</div><div class="l">GDP</div></div>
+          <div class="qs"><div class="v" id="qb3">—</div><div class="l">HDI</div></div>
+        </div>
+        <div class="info-row" id="infoB"></div>
+      </div>
+    </div>
+
+    <!-- Composite score -->
+    <div class="composite-banner">
+      <div class="cb-head">
+        <span>Composite score</span>
+        <span class="cb-note">Unweighted average of the six category scores below, each normalized 0–100 across all 195 countries.</span>
+      </div>
+      <div class="cb-bars">
+        <div class="cb-side">
+          <div class="cb-label" id="compNameA">—</div>
+          <div class="cb-track"><div class="cb-fill a" id="compBarA" style="width:0%"></div></div>
+          <div class="cb-num" id="compA">—</div>
+        </div>
+        <div class="cb-side">
+          <div class="cb-label" id="compNameB">—</div>
+          <div class="cb-track"><div class="cb-fill b" id="compBarB" style="width:0%"></div></div>
+          <div class="cb-num" id="compB">—</div>
+        </div>
+      </div>
+      <div class="cb-lead" id="compLead"></div>
+    </div>
+
+    <!-- Category tabs -->
+    <div class="cat-tabs" id="catTabs">
+      <button class="cat-tab active" data-cat="geo"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20l-5-2V4l5 2 6-2 5 2v14l-5-2-6 2z"/><path d="M9 6v14M15 4v14"/></svg>Geography</button>
+      <button class="cat-tab" data-cat="demo"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>People</button>
+      <button class="cat-tab" data-cat="econ"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>Economy</button>
+      <button class="cat-tab" data-cat="dev"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><rect x="5" y="12" width="3" height="8"/><rect x="11" y="7" width="3" height="13"/><rect x="17" y="4" width="3" height="16"/></svg>Development</button>
+      <button class="cat-tab" data-cat="env"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V13M12 13C7 13 4 10 4 5c5 0 8 3 8 8zM12 13c0-5 3-8 8-8 0 5-3 8-8 8z"/></svg>Environment</button>
+      <button class="cat-tab" data-cat="soc"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></svg>Society</button>
+    </div>
+
+    <!-- Compare grid -->
+    <div class="compare-grid">
+      <div class="grid-controls">
+        <label class="switch-lbl" id="perCapWrap" style="display:none;">
+          <input type="checkbox" id="perCapToggle" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-txt">Per-capita view</span>
+        </label>
+        <label class="switch-lbl">
+          <input type="checkbox" id="diffOnlyToggle" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-txt">Differences only</span>
+        </label>
+        <span class="grid-hint" id="gridHint"></span>
+      </div>
+      <div id="metricRows"></div>
+    </div>
+
+    <!-- Category scorecards -->
+    <div class="scorecards">
+      <h3>Category scorecard</h3>
+      <p class="sub">Each category score is the average of its metrics, normalized 0–100 against all 195 countries (direction-adjusted so higher is always better).</p>
+      <div class="score-grid" id="scoreGrid"></div>
+    </div>
+
+    <!-- Verdict -->
+    <div class="verdict">
+      <div class="vcard a">
+        <div class="lbl">Wins</div>
+        <div class="num" id="winA">0</div>
+        <div class="sub" id="winASub">—</div>
+      </div>
+      <div class="vcard tie">
+        <div class="lbl">Ties</div>
+        <div class="num" id="ties">0</div>
+        <div class="sub">metrics equal</div>
+      </div>
+      <div class="vcard b">
+        <div class="lbl">Wins</div>
+        <div class="num" id="winB">0</div>
+        <div class="sub" id="winBSub">—</div>
+      </div>
+    </div>
+
+    <!-- Radar + Rankings -->
+    <div class="viz-grid">
+      <div class="viz-card">
+        <h3>Multi-axis profile</h3>
+        <p class="sub">8-metric radar — overlapping shapes show relative strength.</p>
+        <div id="radarChart"></div>
+      </div>
+      <div class="viz-card">
+        <h3>Global ranking · top vs bottom</h3>
+        <p class="sub">Where each country ranks out of 195 in key metrics (lower rank = better).</p>
+        <div class="rank-list" id="rankList"></div>
+      </div>
+    </div>
+
+    <!-- Bench -->
+    <div class="bench">
+      <h3>Benchmark vs region & world</h3>
+      <p class="sub">How each country compares to its continent's average and the world average.</p>
+      <table class="bench-table" id="benchTable">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Country A</th>
+            <th>Region avg</th>
+            <th>World avg</th>
+            <th>Country B</th>
+            <th>Region avg</th>
+            <th>World avg</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Facts -->
+    <div class="facts" id="facts"></div>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button onclick="swapAB()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+        Swap A &amp; B
+      </button>
+      <button onclick="randomPair()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M16 3v18M3 8h18M3 16h18"/></svg>
+        Random pair
+      </button>
+
+      <!-- Download Report dropdown -->
+      <div class="dl-wrap">
+        <button class="primary" id="dlBtn" onclick="toggleDownloadMenu(event)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Download report
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;margin-left:2px;"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="dl-menu" id="dlMenu">
+          <div class="dl-menu-head">Save &amp; share this comparison</div>
+          <button onclick="downloadHTMLReport()">
+            <span class="dl-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></span>
+            <span class="dl-txt">
+              <strong>HTML report</strong>
+              <em>Styled, opens in any browser</em>
+            </span>
+          </button>
+          <button onclick="downloadPNGReport()">
+            <span class="dl-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+            <span class="dl-txt">
+              <strong>PNG image</strong>
+              <em>High-res, ready to share</em>
+            </span>
+          </button>
+          <button onclick="downloadJSONReport()">
+            <span class="dl-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H6a2 2 0 0 0-2 2v3a2 2 0 0 1-2 2 2 2 0 0 1 2 2v3a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v3a2 2 0 0 0 2 2 2 2 0 0 0-2 2v3a2 2 0 0 1-2 2h-2"/></svg></span>
+            <span class="dl-txt">
+              <strong>Raw data (JSON)</strong>
+              <em>For developers / spreadsheets</em>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <button onclick="compareSimilar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>
+        Find similar countries
+      </button>
+    </div>
+
+    <div id="similarResults" style="display:none; margin-top: 18px;"></div>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty" id="empty">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--text-mute);"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    <h2>Pick two countries to compare</h2>
+    <p>Use the search fields above, or start from one of these commonly compared pairs.</p>
+    <div class="empty-quick" id="emptyQuick">
+      <span class="eq-chip" data-a="United States" data-b="China">United States vs China</span>
+      <span class="eq-chip" data-a="India" data-b="Pakistan">India vs Pakistan</span>
+      <span class="eq-chip" data-a="Germany" data-b="Japan">Germany vs Japan</span>
+      <span class="eq-chip" data-a="Brazil" data-b="Nigeria">Brazil vs Nigeria</span>
+      <span class="eq-chip" data-a="Norway" data-b="Iceland">Norway vs Iceland</span>
+      <span class="eq-chip" data-a="United Kingdom" data-b="France">United Kingdom vs France</span>
+    </div>
+  </div>
+
+  <footer id="methodology">
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Methodology</h4>
+        <p>Each metric is compared directly between the two selected countries. The composite score and category scorecards normalize every metric to a 0–100 scale using the min/max across all 195 countries in this dataset, flipping the scale for metrics where lower is better (e.g. median age, CO₂ per capita). Category scores are an unweighted average of their metrics; the composite score is an unweighted average of the six category scores. Rows with a missing value on either side are excluded from win/tie counts and from score calculations for that metric.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Sources &amp; vintage</h4>
+        <ul>
+          <li>Population, life expectancy, urbanization, birth rate — UN World Population Prospects, 2024 revision</li>
+          <li>GDP, GDP per capita — IMF World Economic Outlook, 2024</li>
+          <li>HDI — UNDP Human Development Report, 2023/24</li>
+          <li>Literacy, internet penetration — UNESCO / ITU, 2023</li>
+          <li>Forest cover, renewable energy share — FAO / IEA / World Bank, 2022</li>
+          <li>CO₂ per capita — Global Carbon Project, 2023</li>
+          <li>Military spending, tourism — SIPRI / UNWTO, 2023</li>
+          <li>Press Freedom Index — Reporters Without Borders, 2024</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Limitations</h4>
+        <p>Figures are compiled estimates intended for educational comparison, not official statistics. Some values (area, coastline) are static geographic facts; others (GDP, population) shift year to year and may lag the latest release from the source agency. Small states and territories with limited reporting may have lower-confidence figures.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <strong>NationScope</strong> · Independent data compilation for comparison and educational use · Not affiliated with the UN, World Bank, or IMF
+    </div>
+  </footer>
+</div>
+
+<!-- Subscribe gate modal -->
+<div class="gate-overlay" id="gateOverlay">
+  <div class="gate-modal">
+    <div class="gate-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22.5 6.2a2.8 2.8 0 0 0-2-2C18.9 3.7 12 3.7 12 3.7s-6.9 0-8.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 5.8 2.8 2.8 0 0 0 2 2c1.6.5 8.5.5 8.5.5s6.9 0 8.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-5.8z"/><path d="M9.7 15.5V8.5l6 3.5-6 3.5z"/></svg>
+    </div>
+    <h3>One quick thing before your result</h3>
+    <p>This comparison tool is free to use and maintained by <strong>Strange Archive</strong>. If it's useful to you, subscribing on YouTube helps keep it going.</p>
+    <a class="gate-sub-btn" id="gateSubBtn" href="https://youtube.com/@strangearchivee?si=Uonn349sBIHDm7MK" target="_blank" rel="noopener">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.5 6.2a2.8 2.8 0 0 0-2-2C18.9 3.7 12 3.7 12 3.7s-6.9 0-8.5.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 5.8 2.8 2.8 0 0 0 2 2c1.6.5 8.5.5 8.5.5s6.9 0 8.5-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-5.8zM9.7 15.5V8.5l6 3.5-6 3.5z"/></svg>
+      Subscribe on YouTube
+    </a>
+    <button class="gate-continue" id="gateContinueBtn" style="display:none;">Continue to my result</button>
+  </div>
+</div>
+
+<script>
+/* ====================================================================
+   COUNTRY DATA — 195 nations × 22 metrics
+   ==================================================================== */
+const COUNTRIES = {
+  // ============ ASIA ============
+  "China":            { flag:"🇨🇳", continent:"Asia",      capital:"Beijing",       population:1425000000,area:9596961, gdp:17963000000000,gdpPerCap:12560,coastline:14500,highest:8848,density:148,lifeExpectancy:78.0,hdi:0.768,medianAge:39.0,urbanPct:64.0,internetPct:74.0,literacyPct:96.8,forestPct:23.0,renewablePct:30.0,co2PerCapita:8.0,birthRate:9.5,militaryPct:1.7,tourism:65.7,pressFree:0.42,currency:"CNY",language:"Mandarin",calling:"+86",govt:"One-party republic" },
+  "India":            { flag:"🇮🇳", continent:"Asia",      capital:"New Delhi",     population:1428000000,area:3287263, gdp:3550000000000, gdpPerCap:2480, coastline:7517, highest:8586,density:434, lifeExpectancy:70.8,hdi:0.644,medianAge:28.2,urbanPct:35.0,internetPct:50.0,literacyPct:74.0,forestPct:21.7,renewablePct:23.0,co2PerCapita:1.9,birthRate:17.4,militaryPct:2.4,tourism:18.4,pressFree:0.49,currency:"INR",language:"Hindi/English",calling:"+91",govt:"Federal republic" },
+  "Indonesia":        { flag:"🇮🇩", continent:"Asia",      capital:"Jakarta",       population:277500000,area:1904569, gdp:1371000000000, gdpPerCap:4940, coastline:54716,highest:4884,density:146, lifeExpectancy:72.0,hdi:0.713,medianAge:30.4,urbanPct:58.0,internetPct:67.0,literacyPct:96.0,forestPct:49.0,renewablePct:18.0,co2PerCapita:2.3,birthRate:17.0,militaryPct:0.7,tourism:16.1,pressFree:0.50,currency:"IDR",language:"Indonesian",calling:"+62",govt:"Presidential republic" },
+  "Pakistan":         { flag:"🇵🇰", continent:"Asia",      capital:"Islamabad",     population:240500000,area:881913,  gdp:340000000000,  gdpPerCap:1420, coastline:1046,highest:8611,density:273, lifeExpectancy:67.4,hdi:0.540,medianAge:22.5,urbanPct:37.0,internetPct:36.0,literacyPct:58.0,forestPct:4.8, renewablePct:33.0,co2PerCapita:0.9,birthRate:27.0,militaryPct:4.0,tourism:0.9,pressFree:0.49,currency:"PKR",language:"Urdu/English",calling:"+92",govt:"Federal republic" },
+  "Bangladesh":       { flag:"🇧🇩", continent:"Asia",      capital:"Dhaka",         population:173500000,area:147570,  gdp:460000000000,  gdpPerCap:2680, coastline:580, highest:1230,density:1175,lifeExpectancy:73.0,hdi:0.614,medianAge:28.4,urbanPct:39.0,internetPct:39.0,literacyPct:75.0,forestPct:11.0,renewablePct:5.0, co2PerCapita:0.6,birthRate:19.4,militaryPct:1.3,tourism:0.3,pressFree:0.46,currency:"BDT",language:"Bengali",calling:"+880",govt:"Parliamentary republic" },
+  "Japan":            { flag:"🇯🇵", continent:"Asia",      capital:"Tokyo",         population:124500000,area:377975,  gdp:4213000000000, gdpPerCap:33950,coastline:29751,highest:3776,density:329, lifeExpectancy:84.6,hdi:0.920,medianAge:49.5,urbanPct:92.0,internetPct:93.0,literacyPct:99.0,forestPct:67.0,renewablePct:20.0,co2PerCapita:8.5,birthRate:6.8, militaryPct:1.1,tourism:32.4,pressFree:0.65,currency:"JPY",language:"Japanese",calling:"+81",govt:"Constitutional monarchy" },
+  "Philippines":      { flag:"🇵🇭", continent:"Asia",      capital:"Manila",        population:117300000,area:300000,  gdp:435000000000,  gdpPerCap:3720, coastline:36289,highest:2954,density:391, lifeExpectancy:69.3,hdi:0.710,medianAge:25.7,urbanPct:47.0,internetPct:72.0,literacyPct:96.0,forestPct:25.0,renewablePct:28.0,co2PerCapita:1.4,birthRate:20.0,militaryPct:1.0,tourism:8.3,pressFree:0.55,currency:"PHP",language:"Filipino",calling:"+63",govt:"Presidential republic" },
+  "Vietnam":          { flag:"🇻🇳", continent:"Asia",      capital:"Hanoi",         population:99500000, area:331212,  gdp:408000000000,  gdpPerCap:4110, coastline:3269,highest:3144,density:300, lifeExpectancy:75.4,hdi:0.703,medianAge:33.7,urbanPct:38.0,internetPct:74.0,literacyPct:95.0,forestPct:42.0,renewablePct:32.0,co2PerCapita:2.4,birthRate:14.7,militaryPct:2.3,tourism:12.6,pressFree:0.31,currency:"VND",language:"Vietnamese",calling:"+84",govt:"One-party republic" },
+  "Türkiye":          { flag:"🇹🇷", continent:"Asia",      capital:"Ankara",        population:85400000, area:783562,  gdp:906000000000,  gdpPerCap:10670,coastline:7200,highest:5137,density:109, lifeExpectancy:77.7,hdi:0.838,medianAge:33.5,urbanPct:76.0,internetPct:78.0,literacyPct:96.0,forestPct:15.0,renewablePct:18.0,co2PerCapita:4.5,birthRate:14.7,militaryPct:2.4,tourism:50.5,pressFree:0.32,currency:"TRY",language:"Turkish",calling:"+90",govt:"Presidential republic" },
+  "Iran":             { flag:"🇮🇷", continent:"Asia",      capital:"Tehran",        population:88500000, area:1648195, gdp:367000000000,  gdpPerCap:4310, coastline:2440,highest:5610,density:54,  lifeExpectancy:77.3,hdi:0.774,medianAge:32.7,urbanPct:76.0,internetPct:84.0,literacyPct:86.0,forestPct:7.0, renewablePct:5.0, co2PerCapita:7.4,birthRate:13.5,militaryPct:2.6,tourism:6.1,pressFree:0.24,currency:"IRR",language:"Persian",calling:"+98",govt:"Theocratic republic" },
+  "Thailand":         { flag:"🇹🇭", continent:"Asia",      capital:"Bangkok",       population:71700000, area:513120,  gdp:495000000000,  gdpPerCap:7100, coastline:3219,highest:2565,density:140, lifeExpectancy:77.0,hdi:0.803,medianAge:40.1,urbanPct:52.0,internetPct:85.0,literacyPct:93.0,forestPct:39.0,renewablePct:13.0,co2PerCapita:3.6,birthRate:9.0, militaryPct:1.3,tourism:35.6,pressFree:0.36,currency:"THB",language:"Thai",calling:"+66",govt:"Constitutional monarchy" },
+  "Myanmar":          { flag:"🇲🇲", continent:"Asia",      capital:"Naypyidaw",     population:54500000, area:676578,  gdp:59000000000,   gdpPerCap:1100, coastline:1930,highest:5881,density:81,  lifeExpectancy:67.0,hdi:0.585,medianAge:29.0,urbanPct:31.0,internetPct:42.0,literacyPct:89.0,forestPct:44.0,renewablePct:58.0,co2PerCapita:0.5,birthRate:17.0,militaryPct:3.4,tourism:4.4,pressFree:0.20,currency:"MMK",language:"Burmese",calling:"+95",govt:"Military junta" },
+  "South Korea":      { flag:"🇰🇷", continent:"Asia",      capital:"Seoul",         population:51800000, area:100210,  gdp:1713000000000, gdpPerCap:33120,coastline:2413,highest:1950,density:517, lifeExpectancy:83.7,hdi:0.925,medianAge:44.9,urbanPct:81.0,internetPct:97.0,literacyPct:98.0,forestPct:64.0,renewablePct:7.0, co2PerCapita:11.6,birthRate:5.0, militaryPct:2.7,tourism:17.5,pressFree:0.74,currency:"KRW",language:"Korean",calling:"+82",govt:"Presidential republic" },
+  "Iraq":             { flag:"🇮🇶", continent:"Asia",      capital:"Baghdad",       population:44400000, area:438317,  gdp:264000000000,  gdpPerCap:5950, coastline:58,  highest:3611,density:101, lifeExpectancy:72.7,hdi:0.686,medianAge:21.0,urbanPct:71.0,internetPct:75.0,literacyPct:86.0,forestPct:2.0, renewablePct:5.0, co2PerCapita:4.0,birthRate:25.7,militaryPct:2.8,tourism:2.0,pressFree:0.35,currency:"IQD",language:"Arabic/Kurdish",calling:"+964",govt:"Federal republic" },
+  "Afghanistan":      { flag:"🇦🇫", continent:"Asia",      capital:"Kabul",         population:41100000, area:652230,  gdp:21000000000,   gdpPerCap:520,  coastline:0,   highest:7492,density:63,  lifeExpectancy:62.0,hdi:0.479,medianAge:18.9,urbanPct:26.0,internetPct:18.0,literacyPct:43.0,forestPct:2.0, renewablePct:78.0,co2PerCapita:0.3,birthRate:32.0,militaryPct:1.4,tourism:0.0,pressFree:0.26,currency:"AFN",language:"Dari/Pashto",calling:"+93",govt:"Theocratic emirate" },
+  "Saudi Arabia":     { flag:"🇸🇦", continent:"Asia",      capital:"Riyadh",        population:36400000, area:2149690, gdp:1067000000000, gdpPerCap:30440,coastline:2640,highest:3133,density:17,  lifeExpectancy:77.9,hdi:0.875,medianAge:30.9,urbanPct:84.0,internetPct:99.0,literacyPct:95.0,forestPct:0.5, renewablePct:1.0, co2PerCapita:18.2,birthRate:16.6,militaryPct:8.0,tourism:27.5,pressFree:0.13,currency:"SAR",language:"Arabic",calling:"+966",govt:"Absolute monarchy" },
+  "Uzbekistan":       { flag:"🇺🇿", continent:"Asia",      capital:"Tashkent",      population:35000000, area:447400,  gdp:80000000000,   gdpPerCap:2300, coastline:0,   highest:4643,density:78,  lifeExpectancy:74.3,hdi:0.727,medianAge:27.8,urbanPct:50.0,internetPct:76.0,literacyPct:99.0,forestPct:8.0, renewablePct:11.0,co2PerCapita:3.0,birthRate:23.0,militaryPct:3.5,tourism:6.7,pressFree:0.30,currency:"UZS",language:"Uzbek",calling:"+998",govt:"Presidential republic" },
+  "Malaysia":         { flag:"🇲🇾", continent:"Asia",      capital:"Kuala Lumpur",  population:33500000, area:330803,  gdp:400000000000,  gdpPerCap:11950,coastline:4675,highest:4095,density:101, lifeExpectancy:76.2,hdi:0.803,medianAge:30.7,urbanPct:78.0,internetPct:96.0,literacyPct:96.0,forestPct:62.0,renewablePct:14.0,co2PerCapita:8.0,birthRate:14.8,militaryPct:1.0,tourism:26.1,pressFree:0.45,currency:"MYR",language:"Malay",calling:"+60",govt:"Federal monarchy" },
+  "Yemen":            { flag:"🇾🇪", continent:"Asia",      capital:"Sana'a",        population:33600000, area:527968,  gdp:21000000000,   gdpPerCap:650,  coastline:1906,highest:3760,density:64,  lifeExpectancy:64.0,hdi:0.455,medianAge:20.3,urbanPct:39.0,internetPct:27.0,literacyPct:70.0,forestPct:1.0, renewablePct:8.0, co2PerCapita:0.3,birthRate:30.0,militaryPct:4.0,tourism:0.1,pressFree:0.13,currency:"YER",language:"Arabic",calling:"+967",govt:"Civil war government" },
+  "Nepal":            { flag:"🇳🇵", continent:"Asia",      capital:"Kathmandu",     population:30500000, area:147181,  gdp:40800000000,   gdpPerCap:1340, coastline:0,   highest:8848,density:207, lifeExpectancy:71.0,hdi:0.601,medianAge:24.1,urbanPct:21.0,internetPct:50.0,literacyPct:78.0,forestPct:41.0,renewablePct:96.0,co2PerCapita:0.4,birthRate:19.0,militaryPct:0.7,tourism:1.0,pressFree:0.46,currency:"NPR",language:"Nepali",calling:"+977",govt:"Federal republic" },
+  "North Korea":      { flag:"🇰🇵", continent:"Asia",      capital:"Pyongyang",     population:26000000, area:120538,  gdp:18000000000,   gdpPerCap:700,  coastline:2495,highest:2744,density:216, lifeExpectancy:73.3,hdi:0.0,  medianAge:35.0,urbanPct:62.0,internetPct:0.0, literacyPct:100.0,forestPct:46.0,renewablePct:75.0,co2PerCapita:2.5,birthRate:14.0,militaryPct:25.0,tourism:0.0,pressFree:0.0,currency:"KPW",language:"Korean",calling:"+850",govt:"One-party dictatorship" },
+  "Syria":            { flag:"🇸🇾", continent:"Asia",      capital:"Damascus",      population:23200000, area:185180,  gdp:11000000000,   gdpPerCap:530,  coastline:193, highest:2814,density:125, lifeExpectancy:72.7,hdi:0.577,medianAge:22.0,urbanPct:56.0,internetPct:36.0,literacyPct:86.0,forestPct:2.7, renewablePct:3.0, co2PerCapita:1.4,birthRate:22.0,militaryPct:5.0,tourism:0.4,pressFree:0.13,currency:"SYP",language:"Arabic",calling:"+963",govt:"Presidential republic" },
+  "Sri Lanka":        { flag:"🇱🇰", continent:"Asia",      capital:"Colombo",       population:22000000, area:65610,   gdp:75000000000,   gdpPerCap:3470, coastline:1340,highest:2524,density:335, lifeExpectancy:76.4,hdi:0.782,medianAge:34.3,urbanPct:18.0,internetPct:46.0,literacyPct:92.0,forestPct:34.0,renewablePct:39.0,co2PerCapita:1.1,birthRate:16.6,militaryPct:1.7,tourism:1.5,pressFree:0.41,currency:"LKR",language:"Sinhala/Tamil",calling:"+94",govt:"Semi-presidential republic" },
+  "Kazakhstan":       { flag:"🇰🇿", continent:"Asia",      capital:"Astana",        population:19700000, area:2724902, gdp:261000000000,  gdpPerCap:13260,coastline:0,   highest:7010,density:7,   lifeExpectancy:74.0,hdi:0.811,medianAge:31.9,urbanPct:58.0,internetPct:91.0,literacyPct:99.0,forestPct:1.2, renewablePct:11.0,co2PerCapita:15.4,birthRate:18.6,militaryPct:0.8,tourism:7.5,pressFree:0.31,currency:"KZT",language:"Kazakh/Russian",calling:"+7",govt:"Presidential republic" },
+  "Cambodia":         { flag:"🇰🇭", continent:"Asia",      capital:"Phnom Penh",    population:16700000, area:181035,  gdp:30000000000,   gdpPerCap:1800, coastline:443, highest:1813,density:92,  lifeExpectancy:70.0,hdi:0.593,medianAge:26.4,urbanPct:24.0,internetPct:40.0,literacyPct:84.0,forestPct:46.0,renewablePct:62.0,co2PerCapita:1.0,birthRate:22.0,militaryPct:2.2,tourism:4.5,pressFree:0.30,currency:"KHR",language:"Khmer",calling:"+855",govt:"Constitutional monarchy" },
+  "Jordan":           { flag:"🇯🇴", continent:"Asia",      capital:"Amman",         population:11200000, area:89342,   gdp:48000000000,   gdpPerCap:4290, coastline:26,  highest:1854,density:125, lifeExpectancy:78.7,hdi:0.731,medianAge:23.5,urbanPct:91.0,internetPct:78.0,literacyPct:98.0,forestPct:1.1, renewablePct:13.0,co2PerCapita:2.0,birthRate:22.5,militaryPct:4.7,tourism:4.8,pressFree:0.42,currency:"JOD",language:"Arabic",calling:"+962",govt:"Constitutional monarchy" },
+  "Azerbaijan":       { flag:"🇦🇿", continent:"Asia",      capital:"Baku",          population:10100000, area:86600,   gdp:78000000000,   gdpPerCap:7720, coastline:0,   highest:4485,density:117, lifeExpectancy:73.0,hdi:0.760,medianAge:32.0,urbanPct:57.0,internetPct:86.0,literacyPct:99.0,forestPct:14.0,renewablePct:8.0, co2PerCapita:3.5,birthRate:14.0,militaryPct:4.0,tourism:2.6,pressFree:0.13,currency:"AZN",language:"Azerbaijani",calling:"+994",govt:"Presidential republic" },
+  "United Arab Emirates":{flag:"🇦🇪",continent:"Asia",     capital:"Abu Dhabi",     population:9500000,  area:83600,   gdp:507000000000,  gdpPerCap:53600,coastline:1318,highest:1934,density:114, lifeExpectancy:78.7,hdi:0.911,medianAge:33.2,urbanPct:87.0,internetPct:100.0,literacyPct:95.0,forestPct:4.5,renewablePct:13.0,co2PerCapita:21.8,birthRate:11.0,militaryPct:5.6,tourism:11.4,pressFree:0.16,currency:"AED",language:"Arabic",calling:"+971",govt:"Federation of monarchies" },
+  "Tajikistan":       { flag:"🇹🇯", continent:"Asia",      capital:"Dushanbe",      population:9700000,  area:143100,  gdp:12000000000,   gdpPerCap:1240, coastline:0,   highest:7495,density:68,  lifeExpectancy:71.0,hdi:0.685,medianAge:25.0,urbanPct:28.0,internetPct:36.0,literacyPct:99.0,forestPct:3.0, renewablePct:69.0,co2PerCapita:1.0,birthRate:28.0,militaryPct:1.2,tourism:1.0,pressFree:0.20,currency:"TJS",language:"Tajik",calling:"+992",govt:"Presidential republic" },
+  "Israel":           { flag:"🇮🇱", continent:"Asia",      capital:"Jerusalem",     population:9700000,  area:20770,   gdp:530000000000,  gdpPerCap:54630,coastline:273, highest:2236,density:467, lifeExpectancy:83.4,hdi:0.919,medianAge:30.6,urbanPct:93.0,internetPct:91.0,literacyPct:98.0,forestPct:7.0, renewablePct:8.0, co2PerCapita:6.5,birthRate:19.0,militaryPct:5.0,tourism:4.6,pressFree:0.42,currency:"ILS",language:"Hebrew/Arabic",calling:"+972",govt:"Parliamentary republic" },
+  "Laos":             { flag:"🇱🇦", continent:"Asia",      capital:"Vientiane",     population:7500000,  area:236800,  gdp:15000000000,   gdpPerCap:2050, coastline:0,   highest:2818,density:32,  lifeExpectancy:68.0,hdi:0.620,medianAge:24.0,urbanPct:37.0,internetPct:32.0,literacyPct:85.0,forestPct:68.0,renewablePct:78.0,co2PerCapita:0.4,birthRate:23.0,militaryPct:1.5,tourism:0.9,pressFree:0.20,currency:"LAK",language:"Lao",calling:"+856",govt:"One-party republic" },
+  "Singapore":        { flag:"🇸🇬", continent:"Asia",      capital:"Singapore",     population:5900000,  area:728,     gdp:497000000000,  gdpPerCap:84280,coastline:193, highest:163, density:8367,lifeExpectancy:84.3,hdi:0.949,medianAge:42.4,urbanPct:100.0,internetPct:99.0,literacyPct:97.0,forestPct:23.0,renewablePct:2.0, co2PerCapita:8.0,birthRate:9.0, militaryPct:2.7,tourism:14.7,pressFree:0.42,currency:"SGD",language:"English/Mandarin",calling:"+65",govt:"Parliamentary republic" },
+  "Kyrgyzstan":       { flag:"🇰🇬", continent:"Asia",      capital:"Bishkek",       population:6700000,  area:199951,  gdp:11000000000,   gdpPerCap:1660, coastline:0,   highest:7439,density:34,  lifeExpectancy:72.0,hdi:0.692,medianAge:27.4,urbanPct:37.0,internetPct:70.0,literacyPct:99.0,forestPct:3.3, renewablePct:76.0,co2PerCapita:1.5,birthRate:24.0,militaryPct:1.7,tourism:2.0,pressFree:0.27,currency:"KGS",language:"Kyrgyz/Russian",calling:"+996",govt:"Parliamentary republic" },
+  "Turkmenistan":     { flag:"🇹🇲", continent:"Asia",      capital:"Ashgabat",      population:6300000,  area:488100,  gdp:47000000000,   gdpPerCap:7600, coastline:0,   highest:3139,density:13,  lifeExpectancy:69.0,hdi:0.745,medianAge:27.0,urbanPct:53.0,internetPct:38.0,literacyPct:99.0,forestPct:8.8, renewablePct:0.0, co2PerCapita:12.0,birthRate:21.0,militaryPct:3.0,tourism:0.5,pressFree:0.07,currency:"TMT",language:"Turkmen",calling:"+993",govt:"Authoritarian republic" },
+  "Lebanon":          { flag:"🇱🇧", continent:"Asia",      capital:"Beirut",        population:5500000,  area:10452,   gdp:23000000000,   gdpPerCap:4180, coastline:225, highest:3088,density:526, lifeExpectancy:78.9,hdi:0.723,medianAge:30.5,urbanPct:89.0,internetPct:87.0,literacyPct:96.0,forestPct:14.0,renewablePct:8.0, co2PerCapita:4.4,birthRate:14.0,militaryPct:3.0,tourism:1.9,pressFree:0.34,currency:"LBP",language:"Arabic",calling:"+961",govt:"Confessional republic" },
+  "Palestine":        { flag:"🇵🇸", continent:"Asia",      capital:"Ramallah",      population:5400000,  area:6020,    gdp:18000000000,   gdpPerCap:3700, coastline:0,   highest:1020,density:897, lifeExpectancy:74.0,hdi:0.715,medianAge:21.0,urbanPct:77.0,internetPct:75.0,literacyPct:97.0,forestPct:1.5, renewablePct:5.0, co2PerCapita:0.7,birthRate:28.0,militaryPct:2.0,tourism:0.5,pressFree:0.32,currency:"ILS",language:"Arabic",calling:"+970",govt:"Semi-presidential republic" },
+  "Oman":             { flag:"🇴🇲", continent:"Asia",      capital:"Muscat",        population:4700000,  area:309500,  gdp:109000000000,  gdpPerCap:23230,coastline:2092,highest:3009,density:15,  lifeExpectancy:78.6,hdi:0.858,medianAge:30.6,urbanPct:88.0,internetPct:96.0,literacyPct:96.0,forestPct:0.0, renewablePct:5.0, co2PerCapita:15.0,birthRate:18.0,militaryPct:11.0,tourism:2.5,pressFree:0.18,currency:"OMR",language:"Arabic",calling:"+968",govt:"Absolute monarchy" },
+  "Kuwait":           { flag:"🇰🇼", continent:"Asia",      capital:"Kuwait City",   population:4300000,  area:17818,   gdp:161000000000,  gdpPerCap:37430,coastline:499, highest:306, density:241, lifeExpectancy:83.0,hdi:0.852,medianAge:34.0,urbanPct:100.0,internetPct:100.0,literacyPct:96.0,forestPct:0.4,renewablePct:1.0, co2PerCapita:25.0,birthRate:13.0,militaryPct:5.5,tourism:1.0,pressFree:0.30,currency:"KWD",language:"Arabic",calling:"+965",govt:"Constitutional monarchy" },
+  "Georgia":          { flag:"🇬🇪", continent:"Asia",      capital:"Tbilisi",       population:3700000,  area:69700,   gdp:25000000000,   gdpPerCap:6750, coastline:310, highest:5193,density:53,  lifeExpectancy:73.5,hdi:0.814,medianAge:38.7,urbanPct:59.0,internetPct:79.0,literacyPct:99.0,forestPct:40.0,renewablePct:35.0,co2PerCapita:2.5,birthRate:12.0,militaryPct:2.0,tourism:5.4,pressFree:0.55,currency:"GEL",language:"Georgian",calling:"+995",govt:"Parliamentary republic" },
+  "Mongolia":         { flag:"🇲🇳", continent:"Asia",      capital:"Ulaanbaatar",   population:3400000,  area:1564110, gdp:17800000000,   gdpPerCap:5230, coastline:0,   highest:4374,density:2,   lifeExpectancy:73.5,hdi:0.739,medianAge:30.4,urbanPct:68.0,internetPct:76.0,literacyPct:99.0,forestPct:9.0, renewablePct:18.0,co2PerCapita:7.0,birthRate:22.0,militaryPct:0.8,tourism:0.6,pressFree:0.55,currency:"MNT",language:"Mongolian",calling:"+976",govt:"Parliamentary republic" },
+  "Armenia":          { flag:"🇦🇲", continent:"Asia",      capital:"Yerevan",       population:3000000,  area:29743,   gdp:24000000000,   gdpPerCap:8000, coastline:0,   highest:4090,density:101, lifeExpectancy:75.0,hdi:0.786,medianAge:35.6,urbanPct:63.0,internetPct:78.0,literacyPct:100.0,forestPct:11.0,renewablePct:17.0,co2PerCapita:2.0,birthRate:12.0,militaryPct:4.5,tourism:2.0,pressFree:0.42,currency:"AMD",language:"Armenian",calling:"+374",govt:"Parliamentary republic" },
+  "Qatar":            { flag:"🇶🇦", continent:"Asia",      capital:"Doha",          population:2900000,  area:11586,   gdp:232000000000,  gdpPerCap:80010,coastline:563, highest:103, density:250, lifeExpectancy:80.7,hdi:0.875,medianAge:33.4,urbanPct:99.0,internetPct:100.0,literacyPct:93.0,forestPct:0.0,renewablePct:5.0, co2PerCapita:37.0,birthRate:10.0,militaryPct:4.5,tourism:2.6,pressFree:0.20,currency:"QAR",language:"Arabic",calling:"+974",govt:"Absolute monarchy" },
+  "Bahrain":          { flag:"🇧🇭", continent:"Asia",      capital:"Manama",        population:1500000,  area:765,     gdp:44000000000,   gdpPerCap:29340,coastline:161, highest:122, density:1961,lifeExpectancy:77.7,hdi:0.875,medianAge:32.5,urbanPct:89.0,internetPct:100.0,literacyPct:97.0,forestPct:0.0,renewablePct:1.0, co2PerCapita:24.0,birthRate:13.0,militaryPct:4.0,tourism:1.5,pressFree:0.20,currency:"BHD",language:"Arabic",calling:"+973",govt:"Constitutional monarchy" },
+  "Timor-Leste":      { flag:"🇹🇱", continent:"Asia",      capital:"Dili",          population:1300000,  area:14874,   gdp:2000000000,    gdpPerCap:1540, coastline:706, highest:2963,density:87,  lifeExpectancy:69.0,hdi:0.607,medianAge:20.0,urbanPct:31.0,internetPct:33.0,literacyPct:80.0,forestPct:46.0,renewablePct:42.0,co2PerCapita:0.4,birthRate:28.0,militaryPct:0.7,tourism:0.2,pressFree:0.50,currency:"USD",language:"Tetum/Portuguese",calling:"+670",govt:"Parliamentary republic" },
+  "Cyprus":           { flag:"🇨🇾", continent:"Asia",      capital:"Nicosia",       population:1300000,  area:9251,    gdp:28000000000,   gdpPerCap:21540,coastline:648, highest:1952,density:140, lifeExpectancy:81.0,hdi:0.896,medianAge:37.0,urbanPct:67.0,internetPct:91.0,literacyPct:99.0,forestPct:19.0,renewablePct:18.0,co2PerCapita:5.5,birthRate:11.0,militaryPct:1.8,tourism:3.9,pressFree:0.55,currency:"EUR",language:"Greek/Turkish",calling:"+357",govt:"Presidential republic" },
+  "Bhutan":           { flag:"🇧🇹", continent:"Asia",      capital:"Thimphu",       population:800000,   area:38394,   gdp:2500000000,    gdpPerCap:3120, coastline:0,   highest:7570,density:21,  lifeExpectancy:72.0,hdi:0.681,medianAge:28.0,urbanPct:43.0,internetPct:50.0,literacyPct:71.0,forestPct:71.0,renewablePct:100.0,co2PerCapita:2.5,birthRate:17.0,militaryPct:1.5,tourism:0.3,pressFree:0.50,currency:"BTN",language:"Dzongkha",calling:"+975",govt:"Constitutional monarchy" },
+  "Maldives":         { flag:"🇲🇻", continent:"Asia",      capital:"Malé",          population:540000,   area:298,     gdp:6000000000,    gdpPerCap:11110,coastline:644, highest:5,   density:1812,lifeExpectancy:79.0,hdi:0.766,medianAge:30.0,urbanPct:40.0,internetPct:71.0,literacyPct:99.0,forestPct:3.0, renewablePct:15.0,co2PerCapita:3.5,birthRate:17.0,militaryPct:0.0,tourism:1.6,pressFree:0.42,currency:"MVR",language:"Dhivehi",calling:"+960",govt:"Presidential republic" },
+  "Brunei":           { flag:"🇧🇳", continent:"Asia",      capital:"Bandar Seri Begawan",population:460000,area:5765,gdp:17000000000,gdpPerCap:36970,coastline:161,highest:1850,density:80,lifeExpectancy:75.0,hdi:0.852,medianAge:32.0,urbanPct:78.0,internetPct:99.0,literacyPct:97.0,forestPct:72.0,renewablePct:2.0,co2PerCapita:23.0,birthRate:14.0,militaryPct:3.5,tourism:0.3,pressFree:0.10,currency:"BND",language:"Malay",calling:"+673",govt:"Absolute monarchy" },
+  "Taiwan":           { flag:"🇹🇼", continent:"Asia",      capital:"Taipei",        population:23500000, area:36193,   gdp:790000000000,  gdpPerCap:33610,coastline:1566,highest:3952,density:649, lifeExpectancy:81.0,hdi:0.926,medianAge:42.5,urbanPct:79.0,internetPct:93.0,literacyPct:99.0,forestPct:60.0,renewablePct:8.0, co2PerCapita:8.5,birthRate:7.0, militaryPct:2.0,tourism:11.6,pressFree:0.74,currency:"TWD",language:"Mandarin",calling:"+886",govt:"Semi-presidential republic" },
+
+  // ============ EUROPE ============
+  "Russia":           { flag:"🇷🇺", continent:"Europe",    capital:"Moscow",        population:144400000,area:17098242,gdp:2240000000000,gdpPerCap:15440,coastline:37653,highest:5642,density:8,  lifeExpectancy:72.6,hdi:0.821,medianAge:39.6,urbanPct:75.0,internetPct:88.0,literacyPct:99.7,forestPct:50.0,renewablePct:18.0,co2PerCapita:11.4,birthRate:9.8, militaryPct:4.1,tourism:24.4,pressFree:0.13,currency:"RUB",language:"Russian",calling:"+7",govt:"Federal republic" },
+  "Germany":          { flag:"🇩🇪", continent:"Europe",    capital:"Berlin",        population:84000000, area:357114,  gdp:4456000000000, gdpPerCap:53080,coastline:2389,highest:2962,density:235, lifeExpectancy:81.7,hdi:0.942,medianAge:46.6,urbanPct:78.0,internetPct:92.0,literacyPct:99.0,forestPct:33.0,renewablePct:46.0,co2PerCapita:8.1,birthRate:9.3, militaryPct:1.4,tourism:39.6,pressFree:0.81,currency:"EUR",language:"German",calling:"+49",govt:"Federal republic" },
+  "United Kingdom":   { flag:"🇬🇧", continent:"Europe",    capital:"London",        population:67000000, area:243610,  gdp:3340000000000, gdpPerCap:49830,coastline:12429,highest:1345,density:275, lifeExpectancy:81.3,hdi:0.940,medianAge:40.6,urbanPct:84.0,internetPct:96.0,literacyPct:99.0,forestPct:13.0,renewablePct:43.0,co2PerCapita:4.7,birthRate:10.0,militaryPct:2.3,tourism:36.7,pressFree:0.78,currency:"GBP",language:"English",calling:"+44",govt:"Constitutional monarchy" },
+  "France":           { flag:"🇫🇷", continent:"Europe",    capital:"Paris",         population:68000000, area:643801,  gdp:3030000000000, gdpPerCap:44560,coastline:3427,highest:4810,density:106, lifeExpectancy:82.7,hdi:0.910,medianAge:42.3,urbanPct:81.0,internetPct:87.0,literacyPct:99.0,forestPct:31.0,renewablePct:23.0,co2PerCapita:4.6,birthRate:10.9,militaryPct:1.9,tourism:90.9,pressFree:0.72,currency:"EUR",language:"French",calling:"+33",govt:"Semi-presidential republic" },
+  "Italy":            { flag:"🇮🇹", continent:"Europe",    capital:"Rome",          population:59000000, area:301340,  gdp:2255000000000, gdpPerCap:38200,coastline:7600,highest:4810,density:196, lifeExpectancy:84.0,hdi:0.906,medianAge:47.3,urbanPct:71.0,internetPct:85.0,literacyPct:99.0,forestPct:32.0,renewablePct:42.0,co2PerCapita:5.4,birthRate:6.7, militaryPct:1.5,tourism:68.4,pressFree:0.67,currency:"EUR",language:"Italian",calling:"+39",govt:"Parliamentary republic" },
+  "Spain":            { flag:"🇪🇸", continent:"Europe",    capital:"Madrid",        population:47500000, area:505992,  gdp:1582000000000, gdpPerCap:33230,coastline:4964,highest:3718,density:94,  lifeExpectancy:83.6,hdi:0.905,medianAge:44.6,urbanPct:80.0,internetPct:93.0,literacyPct:98.0,forestPct:37.0,renewablePct:42.0,co2PerCapita:5.4,birthRate:7.1, militaryPct:1.2,tourism:83.7,pressFree:0.70,currency:"EUR",language:"Spanish",calling:"+34",govt:"Constitutional monarchy" },
+  "Poland":           { flag:"🇵🇱", continent:"Europe",    capital:"Warsaw",        population:38000000, area:312696,  gdp:842000000000,  gdpPerCap:22240,coastline:440, highest:2499,density:122, lifeExpectancy:78.7,hdi:0.881,medianAge:41.9,urbanPct:60.0,internetPct:87.0,literacyPct:99.0,forestPct:31.0,renewablePct:17.0,co2PerCapita:7.8,birthRate:8.6, militaryPct:2.4,tourism:21.5,pressFree:0.65,currency:"PLN",language:"Polish",calling:"+48",govt:"Parliamentary republic" },
+  "Ukraine":          { flag:"🇺🇦", continent:"Europe",    capital:"Kyiv",          population:43700000, area:603628,  gdp:178000000000,  gdpPerCap:4220, coastline:2782,highest:2061,density:72,  lifeExpectancy:71.6,hdi:0.734,medianAge:41.5,urbanPct:70.0,internetPct:75.0,literacyPct:99.0,forestPct:17.0,renewablePct:13.0,co2PerCapita:4.6,birthRate:8.0, militaryPct:9.0,tourism:14.4,pressFree:0.49,currency:"UAH",language:"Ukrainian",calling:"+380",govt:"Semi-presidential republic" },
+  "Romania":          { flag:"🇷🇴", continent:"Europe",    capital:"Bucharest",     population:19000000, area:238397,  gdp:330000000000,  gdpPerCap:17330,coastline:245, highest:2544,density:80,  lifeExpectancy:76.6,hdi:0.845,medianAge:43.0,urbanPct:54.0,internetPct:78.0,literacyPct:98.0,forestPct:30.0,renewablePct:41.0,co2PerCapita:3.7,birthRate:8.8, militaryPct:2.3,tourism:5.7,pressFree:0.65,currency:"RON",language:"Romanian",calling:"+40",govt:"Semi-presidential republic" },
+  "Netherlands":      { flag:"🇳🇱", continent:"Europe",    capital:"Amsterdam",     population:17600000, area:41850,   gdp:1099000000000, gdpPerCap:62460,coastline:451, highest:322, density:421, lifeExpectancy:82.4,hdi:0.955,medianAge:42.4,urbanPct:92.0,internetPct:93.0,literacyPct:99.0,forestPct:11.0,renewablePct:30.0,co2PerCapita:8.6,birthRate:9.7, militaryPct:1.4,tourism:20.3,pressFree:0.84,currency:"EUR",language:"Dutch",calling:"+31",govt:"Constitutional monarchy" },
+  "Belgium":          { flag:"🇧🇪", continent:"Europe",    capital:"Brussels",      population:11700000, area:30528,   gdp:624000000000,  gdpPerCap:53480,coastline:67,  highest:694, density:383, lifeExpectancy:81.9,hdi:0.937,medianAge:42.0,urbanPct:98.0,internetPct:94.0,literacyPct:99.0,forestPct:23.0,renewablePct:25.0,co2PerCapita:8.0,birthRate:10.2,militaryPct:1.1,tourism:9.5,pressFree:0.79,currency:"EUR",language:"Dutch/French",calling:"+32",govt:"Federal monarchy" },
+  "Czech Republic":   { flag:"🇨🇿", continent:"Europe",    capital:"Prague",        population:10500000, area:78867,   gdp:330000000000,  gdpPerCap:31400,coastline:0,   highest:1603,density:133, lifeExpectancy:79.4,hdi:0.903,medianAge:43.7,urbanPct:74.0,internetPct:88.0,literacyPct:99.0,forestPct:35.0,renewablePct:18.0,co2PerCapita:7.8,birthRate:9.5, militaryPct:1.4,tourism:11.2,pressFree:0.74,currency:"CZK",language:"Czech",calling:"+420",govt:"Parliamentary republic" },
+  "Greece":           { flag:"🇬🇷", continent:"Europe",    capital:"Athens",        population:10400000, area:131957,  gdp:240000000000,  gdpPerCap:23080,coastline:13676,highest:2917,density:79,  lifeExpectancy:82.2,hdi:0.887,medianAge:45.6,urbanPct:80.0,internetPct:78.0,literacyPct:97.0,forestPct:25.0,renewablePct:32.0,co2PerCapita:6.3,birthRate:7.5, militaryPct:3.0,tourism:31.4,pressFree:0.62,currency:"EUR",language:"Greek",calling:"+30",govt:"Parliamentary republic" },
+  "Portugal":         { flag:"🇵🇹", continent:"Europe",    capital:"Lisbon",        population:10300000, area:92090,   gdp:252000000000,  gdpPerCap:24510,coastline:943, highest:2351,density:112, lifeExpectancy:82.5,hdi:0.874,medianAge:46.2,urbanPct:66.0,internetPct:84.0,literacyPct:96.0,forestPct:36.0,renewablePct:54.0,co2PerCapita:4.5,birthRate:8.0, militaryPct:1.5,tourism:17.4,pressFree:0.81,currency:"EUR",language:"Portuguese",calling:"+351",govt:"Semi-presidential republic" },
+  "Sweden":           { flag:"🇸🇪", continent:"Europe",    capital:"Stockholm",     population:10500000, area:450295,  gdp:591000000000,  gdpPerCap:56260,coastline:3218,highest:2111,density:23,  lifeExpectancy:83.3,hdi:0.961,medianAge:41.1,urbanPct:88.0,internetPct:97.0,literacyPct:99.0,forestPct:69.0,renewablePct:75.0,co2PerCapita:4.5,birthRate:10.0,militaryPct:1.4,tourism:8.4,pressFree:0.85,currency:"SEK",language:"Swedish",calling:"+46",govt:"Constitutional monarchy" },
+  "Hungary":          { flag:"🇭🇺", continent:"Europe",    capital:"Budapest",      population:9600000,  area:93028,   gdp:188000000000,  gdpPerCap:19550,coastline:0,   highest:1014,density:103, lifeExpectancy:76.9,hdi:0.870,medianAge:43.6,urbanPct:72.0,internetPct:89.0,literacyPct:99.0,forestPct:23.0,renewablePct:13.0,co2PerCapita:4.5,birthRate:9.5, militaryPct:1.6,tourism:8.4,pressFree:0.55,currency:"HUF",language:"Hungarian",calling:"+36",govt:"Parliamentary republic" },
+  "Austria":          { flag:"🇦🇹", continent:"Europe",    capital:"Vienna",        population:9100000,  area:83879,   gdp:471000000000,  gdpPerCap:51760,coastline:0,   highest:3798,density:109, lifeExpectancy:82.0,hdi:0.922,medianAge:44.5,urbanPct:58.0,internetPct:89.0,literacyPct:99.0,forestPct:47.0,renewablePct:78.0,co2PerCapita:7.4,birthRate:9.5, militaryPct:0.8,tourism:31.9,pressFree:0.80,currency:"EUR",language:"German",calling:"+43",govt:"Federal republic" },
+  "Belarus":          { flag:"🇧🇾", continent:"Europe",    capital:"Minsk",         population:9500000,  area:207595,  gdp:73000000000,   gdpPerCap:7680, coastline:0,   highest:346, density:46,  lifeExpectancy:74.4,hdi:0.808,medianAge:41.7,urbanPct:78.0,internetPct:87.0,literacyPct:99.0,forestPct:43.0,renewablePct:7.0, co2PerCapita:6.5,birthRate:9.5, militaryPct:1.5,tourism:2.4,pressFree:0.13,currency:"BYN",language:"Belarusian/Russian",calling:"+375",govt:"Presidential republic" },
+  "Switzerland":      { flag:"🇨🇭", continent:"Europe",    capital:"Bern",          population:8700000,  area:41285,   gdp:884000000000,  gdpPerCap:101600,coastline:0,  highest:4634,density:211, lifeExpectancy:84.0,hdi:0.967,medianAge:42.7,urbanPct:74.0,internetPct:94.0,literacyPct:99.0,forestPct:32.0,renewablePct:67.0,co2PerCapita:4.1,birthRate:10.0,militaryPct:0.7,tourism:11.8,pressFree:0.86,currency:"CHF",language:"German/French/Italian",calling:"+41",govt:"Federal republic" },
+  "Bulgaria":         { flag:"🇧🇬", continent:"Europe",    capital:"Sofia",         population:6500000,  area:110879,  gdp:89000000000,   gdpPerCap:13700,coastline:354, highest:2925,density:59,  lifeExpectancy:75.0,hdi:0.845,medianAge:44.6,urbanPct:75.0,internetPct:70.0,literacyPct:98.0,forestPct:36.0,renewablePct:23.0,co2PerCapita:5.5,birthRate:8.5, militaryPct:1.6,tourism:8.5,pressFree:0.55,currency:"BGN",language:"Bulgarian",calling:"+359",govt:"Parliamentary republic" },
+  "Denmark":          { flag:"🇩🇰", continent:"Europe",    capital:"Copenhagen",    population:5800000,  area:43094,   gdp:395000000000,  gdpPerCap:68080,coastline:7314,highest:171, density:135, lifeExpectancy:82.5,hdi:0.952,medianAge:42.0,urbanPct:88.0,internetPct:97.0,literacyPct:99.0,forestPct:14.0,renewablePct:62.0,co2PerCapita:5.4,birthRate:10.5,militaryPct:1.4,tourism:7.4,pressFree:0.85,currency:"DKK",language:"Danish",calling:"+45",govt:"Constitutional monarchy" },
+  "Finland":          { flag:"🇫🇮", continent:"Europe",    capital:"Helsinki",      population:5500000,  area:338455,  gdp:297000000000,  gdpPerCap:54010,coastline:4984,highest:1324,density:16,  lifeExpectancy:82.5,hdi:0.940,medianAge:43.1,urbanPct:86.0,internetPct:94.0,literacyPct:99.0,forestPct:74.0,renewablePct:54.0,co2PerCapita:8.0,birthRate:8.4, militaryPct:1.5,tourism:3.3,pressFree:0.85,currency:"EUR",language:"Finnish",calling:"+358",govt:"Parliamentary republic" },
+  "Slovakia":         { flag:"🇸🇰", continent:"Europe",    capital:"Bratislava",    population:5400000,  area:49035,   gdp:115000000000,  gdpPerCap:21310,coastline:0,   highest:2655,density:110, lifeExpectancy:77.7,hdi:0.880,medianAge:42.0,urbanPct:54.0,internetPct:86.0,literacyPct:99.0,forestPct:40.0,renewablePct:23.0,co2PerCapita:5.6,birthRate:9.7, militaryPct:1.7,tourism:3.7,pressFree:0.65,currency:"EUR",language:"Slovak",calling:"+421",govt:"Parliamentary republic" },
+  "Norway":           { flag:"🇳🇴", continent:"Europe",    capital:"Oslo",          population:5400000,  area:385207,  gdp:580000000000,  gdpPerCap:107400,coastline:25148,highest:2469,density:14,lifeExpectancy:83.2,hdi:0.961,medianAge:39.7,urbanPct:83.0,internetPct:98.0,literacyPct:99.0,forestPct:34.0,renewablePct:98.0,co2PerCapita:7.5,birthRate:9.8, militaryPct:1.6,tourism:5.4,pressFree:0.84,currency:"NOK",language:"Norwegian",calling:"+47",govt:"Constitutional monarchy" },
+  "Ireland":          { flag:"🇮🇪", continent:"Europe",    capital:"Dublin",        population:5000000,  area:70273,   gdp:529000000000,  gdpPerCap:105800,coastline:1448,highest:1041,density:71,lifeExpectancy:82.4,hdi:0.950,medianAge:38.7,urbanPct:63.0,internetPct:95.0,literacyPct:99.0,forestPct:11.0,renewablePct:46.0,co2PerCapita:7.4,birthRate:11.5,militaryPct:0.3,tourism:10.8,pressFree:0.84,currency:"EUR",language:"English/Irish",calling:"+353",govt:"Parliamentary republic" },
+  "Croatia":          { flag:"🇭🇷", continent:"Europe",    capital:"Zagreb",        population:3900000,  area:56594,   gdp:68000000000,   gdpPerCap:17430,coastline:5835,highest:1831,density:69,  lifeExpectancy:79.4,hdi:0.878,medianAge:44.0,urbanPct:57.0,internetPct:83.0,literacyPct:99.0,forestPct:35.0,renewablePct:71.0,co2PerCapita:4.5,birthRate:8.4, militaryPct:1.7,tourism:17.6,pressFree:0.68,currency:"EUR",language:"Croatian",calling:"+385",govt:"Parliamentary republic" },
+  "Bosnia & Herzegovina":{flag:"🇧🇦",continent:"Europe",  capital:"Sarajevo",      population:3300000,  area:51197,   gdp:23000000000,   gdpPerCap:6970, coastline:20,  highest:2386,density:64,  lifeExpectancy:77.4,hdi:0.779,medianAge:43.0,urbanPct:49.0,internetPct:75.0,literacyPct:98.0,forestPct:43.0,renewablePct:38.0,co2PerCapita:5.0,birthRate:7.0, militaryPct:0.9,tourism:2.0,pressFree:0.45,currency:"BAM",language:"Bosnian",calling:"+387",govt:"Federal republic" },
+  "Albania":          { flag:"🇦🇱", continent:"Europe",    capital:"Tirana",        population:2800000,  area:28748,   gdp:19000000000,   gdpPerCap:6790, coastline:362, highest:2764,density:97,  lifeExpectancy:79.0,hdi:0.789,medianAge:38.0,urbanPct:63.0,internetPct:79.0,literacyPct:99.0,forestPct:28.0,renewablePct:42.0,co2PerCapita:2.4,birthRate:10.0,militaryPct:1.3,tourism:4.7,pressFree:0.55,currency:"ALL",language:"Albanian",calling:"+355",govt:"Parliamentary republic" },
+  "Lithuania":        { flag:"🇱🇹", continent:"Europe",    capital:"Vilnius",       population:2800000,  area:65300,   gdp:67000000000,   gdpPerCap:23930,coastline:90,  highest:294, density:43,  lifeExpectancy:76.4,hdi:0.875,medianAge:44.5,urbanPct:71.0,internetPct:88.0,literacyPct:99.0,forestPct:35.0,renewablePct:25.0,co2PerCapita:4.5,birthRate:8.5, militaryPct:2.0,tourism:2.0,pressFree:0.74,currency:"EUR",language:"Lithuanian",calling:"+370",govt:"Semi-presidential republic" },
+  "Slovenia":         { flag:"🇸🇮", continent:"Europe",    capital:"Ljubljana",     population:2100000,  area:20273,   gdp:62000000000,   gdpPerCap:29550,coastline:47,  highest:2864,density:104, lifeExpectancy:81.7,hdi:0.926,medianAge:44.7,urbanPct:55.0,internetPct:89.0,literacyPct:99.0,forestPct:62.0,renewablePct:35.0,co2PerCapita:6.5,birthRate:8.5, militaryPct:1.0,tourism:3.4,pressFree:0.74,currency:"EUR",language:"Slovene",calling:"+386",govt:"Parliamentary republic" },
+  "Latvia":           { flag:"🇱🇻", continent:"Europe",    capital:"Riga",          population:1900000,  area:64589,   gdp:40000000000,   gdpPerCap:21050,coastline:498, highest:312, density:29,  lifeExpectancy:75.7,hdi:0.863,medianAge:44.0,urbanPct:69.0,internetPct:91.0,literacyPct:99.0,forestPct:54.0,renewablePct:42.0,co2PerCapita:4.0,birthRate:8.5, militaryPct:2.3,tourism:1.9,pressFree:0.74,currency:"EUR",language:"Latvian",calling:"+371",govt:"Parliamentary republic" },
+  "North Macedonia":  { flag:"🇲🇰", continent:"Europe",    capital:"Skopje",        population:2100000,  area:25713,   gdp:14000000000,   gdpPerCap:6670, coastline:0,   highest:2764,density:82,  lifeExpectancy:75.0,hdi:0.770,medianAge:39.5,urbanPct:58.0,internetPct:82.0,literacyPct:97.0,forestPct:39.0,renewablePct:23.0,co2PerCapita:3.5,birthRate:10.5,militaryPct:1.2,tourism:0.7,pressFree:0.45,currency:"MKD",language:"Macedonian",calling:"+389",govt:"Parliamentary republic" },
+  "Estonia":          { flag:"🇪🇪", continent:"Europe",    capital:"Tallinn",       population:1300000,  area:45228,   gdp:38000000000,   gdpPerCap:29210,coastline:3794,highest:318, density:29,  lifeExpectancy:79.0,hdi:0.899,medianAge:42.4,urbanPct:69.0,internetPct:93.0,literacyPct:99.0,forestPct:57.0,renewablePct:42.0,co2PerCapita:8.0,birthRate:9.5, militaryPct:2.3,tourism:3.5,pressFree:0.84,currency:"EUR",language:"Estonian",calling:"+372",govt:"Parliamentary republic" },
+  "Luxembourg":       { flag:"🇱🇺", continent:"Europe",    capital:"Luxembourg",    population:650000,   area:2586,    gdp:87000000000,   gdpPerCap:133900,coastline:0, highest:560, density:251, lifeExpectancy:83.7,hdi:0.927,medianAge:39.7,urbanPct:91.0,internetPct:99.0,literacyPct:99.0,forestPct:34.0,renewablePct:11.0,co2PerCapita:14.5,birthRate:10.3,militaryPct:0.5,tourism:1.0,pressFree:0.85,currency:"EUR",language:"Luxembourgish",calling:"+352",govt:"Constitutional monarchy" },
+  "Malta":            { flag:"🇲🇹", continent:"Europe",    capital:"Valletta",      population:540000,   area:316,     gdp:21000000000,   gdpPerCap:38890,coastline:197, highest:253, density:1709,lifeExpectancy:84.5,hdi:0.918,medianAge:39.0,urbanPct:95.0,internetPct:91.0,literacyPct:94.0,forestPct:1.4, renewablePct:8.0, co2PerCapita:3.5,birthRate:9.5, militaryPct:0.6,tourism:2.6,pressFree:0.65,currency:"EUR",language:"Maltese/English",calling:"+356",govt:"Parliamentary republic" },
+  "Iceland":          { flag:"🇮🇸", continent:"Europe",    capital:"Reykjavik",     population:380000,   area:103000,  gdp:28000000000,   gdpPerCap:73680,coastline:4970,highest:2110,density:4,   lifeExpectancy:83.5,hdi:0.959,medianAge:37.5,urbanPct:94.0,internetPct:99.0,literacyPct:99.0,forestPct:0.5,renewablePct:100.0,co2PerCapita:8.5,birthRate:12.0,militaryPct:0.0,tourism:2.3,pressFree:0.86,currency:"ISK",language:"Icelandic",calling:"+354",govt:"Parliamentary republic" },
+  "Montenegro":       { flag:"🇲🇪", continent:"Europe",    capital:"Podgorica",     population:620000,   area:13812,   gdp:6000000000,    gdpPerCap:9680, coastline:294, highest:2522,density:45,  lifeExpectancy:77.0,hdi:0.832,medianAge:39.0,urbanPct:68.0,internetPct:78.0,literacyPct:99.0,forestPct:61.0,renewablePct:50.0,co2PerCapita:3.5,birthRate:11.5,militaryPct:1.2,tourism:2.3,pressFree:0.60,currency:"EUR",language:"Montenegrin",calling:"+382",govt:"Parliamentary republic" },
+  "Moldova":          { flag:"🇲🇩", continent:"Europe",    capital:"Chișinău",      population:2600000,  area:33846,   gdp:14000000000,   gdpPerCap:5390, coastline:0,   highest:430, density:77,  lifeExpectancy:71.0,hdi:0.767,medianAge:37.0,urbanPct:43.0,internetPct:76.0,literacyPct:99.0,forestPct:13.0,renewablePct:11.0,co2PerCapita:1.4,birthRate:11.0,militaryPct:0.5,tourism:0.2,pressFree:0.55,currency:"MDL",language:"Romanian",calling:"+373",govt:"Parliamentary republic" },
+  "Kosovo":           { flag:"🇽🇰", continent:"Europe",    capital:"Pristina",      population:1800000,  area:10887,   gdp:9000000000,    gdpPerCap:5000, coastline:0,   highest:2656,density:165, lifeExpectancy:74.0,hdi:0.741,medianAge:32.0,urbanPct:39.0,internetPct:88.0,literacyPct:91.0,forestPct:41.0,renewablePct:25.0,co2PerCapita:3.5,birthRate:13.0,militaryPct:0.8,tourism:0.3,pressFree:0.55,currency:"EUR",language:"Albanian/Serbian",calling:"+383",govt:"Parliamentary republic" },
+  "Andorra":          { flag:"🇦🇩", continent:"Europe",    capital:"Andorra la Vella",population:80000,  area:468,     gdp:3000000000,    gdpPerCap:37500,coastline:0, highest:2946,density:171, lifeExpectancy:84.0,hdi:0.892,medianAge:46.0,urbanPct:88.0,internetPct:98.0,literacyPct:100.0,forestPct:34.0,renewablePct:100.0,co2PerCapita:6.0,birthRate:7.0, militaryPct:0.0,tourism:3.0,pressFree:0.78,currency:"EUR",language:"Catalan",calling:"+376",govt:"Parliamentary principality" },
+  "Liechtenstein":    { flag:"🇱🇮", continent:"Europe",    capital:"Vaduz",         population:39000,    area:160,     gdp:7200000000,    gdpPerCap:184800,coastline:0,highest:2599,density:244,lifeExpectancy:84.5,hdi:0.942,medianAge:43.6,urbanPct:14.0,internetPct:99.0,literacyPct:100.0,forestPct:43.0,renewablePct:100.0,co2PerCapita:4.5,birthRate:9.5,militaryPct:0.0,tourism:0.1,pressFree:0.85,currency:"CHF",language:"German",calling:"+423",govt:"Constitutional monarchy" },
+  "Monaco":           { flag:"🇲🇨", continent:"Europe",    capital:"Monaco",        population:39000,    area:2,       gdp:8000000000,    gdpPerCap:205000,coastline:4, highest:162, density:19500,lifeExpectancy:86.0,hdi:0.956,medianAge:53.0,urbanPct:100.0,internetPct:98.0,literacyPct:99.0,forestPct:0.0,renewablePct:10.0,co2PerCapita:3.0,birthRate:9.0, militaryPct:0.0,tourism:0.4,pressFree:0.60,currency:"EUR",language:"French",calling:"+377",govt:"Constitutional monarchy" },
+  "San Marino":       { flag:"🇸🇲", continent:"Europe",    capital:"San Marino",    population:34000,    area:61,      gdp:1800000000,    gdpPerCap:52900,coastline:0, highest:755, density:557, lifeExpectancy:85.0,hdi:0.853,medianAge:46.0,urbanPct:97.0,internetPct:91.0,literacyPct:99.0,forestPct:17.0,renewablePct:50.0,co2PerCapita:5.0,birthRate:7.0, militaryPct:0.0,tourism:0.1,pressFree:0.55,currency:"EUR",language:"Italian",calling:"+378",govt:"Parliamentary republic" },
+  "Vatican City":     { flag:"🇻🇦", continent:"Europe",    capital:"Vatican City",  population:800,      area:0.44,    gdp:45000000,      gdpPerCap:56250,coastline:0, highest:75,  density:1818,lifeExpectancy:80.0,hdi:0.0,  medianAge:55.0,urbanPct:100.0,internetPct:90.0,literacyPct:100.0,forestPct:0.0,renewablePct:0.0,co2PerCapita:0.0,birthRate:0.0,militaryPct:0.0,tourism:5.0,pressFree:0.85,currency:"EUR",language:"Italian/Latin",calling:"+379",govt:"Ecclesiastical elective monarchy" },
+
+  // ============ AFRICA ============
+  "Nigeria":          { flag:"🇳🇬", continent:"Africa",    capital:"Abuja",         population:223800000,area:923768,  gdp:363000000000,  gdpPerCap:1620, coastline:853, highest:2419,density:242, lifeExpectancy:53.6,hdi:0.535,medianAge:18.0,urbanPct:53.0,internetPct:36.0,literacyPct:62.0,forestPct:24.0,renewablePct:29.0,co2PerCapita:0.6,birthRate:37.0,militaryPct:0.7,tourism:2.0,pressFree:0.42,currency:"NGN",language:"English",calling:"+234",govt:"Federal republic" },
+  "Ethiopia":         { flag:"🇪🇹", continent:"Africa",    capital:"Addis Ababa",   population:126500000,area:1104300, gdp:130000000000,  gdpPerCap:1030, coastline:0,   highest:4550,density:115, lifeExpectancy:66.6,hdi:0.498,medianAge:19.5,urbanPct:22.0,internetPct:30.0,literacyPct:52.0,forestPct:15.0,renewablePct:97.0,co2PerCapita:0.2,birthRate:32.0,militaryPct:0.8,tourism:0.9,pressFree:0.31,currency:"ETB",language:"Amharic",calling:"+251",govt:"Federal republic" },
+  "Egypt":            { flag:"🇪🇬", continent:"Africa",    capital:"Cairo",         population:112700000,area:1001450, gdp:396000000000,  gdpPerCap:3520, coastline:2450,highest:2629,density:113, lifeExpectancy:71.0,hdi:0.728,medianAge:25.3,urbanPct:43.0,internetPct:72.0,literacyPct:71.0,forestPct:0.1, renewablePct:11.0,co2PerCapita:2.4,birthRate:24.0,militaryPct:1.2,tourism:13.7,pressFree:0.30,currency:"EGP",language:"Arabic",calling:"+20",govt:"Presidential republic" },
+  "DR Congo":         { flag:"🇨🇩", continent:"Africa",    capital:"Kinshasa",      population:102300000,area:2344858, gdp:65000000000,   gdpPerCap:640,  coastline:37,  highest:5110,density:44,  lifeExpectancy:60.0,hdi:0.479,medianAge:17.0,urbanPct:46.0,internetPct:30.0,literacyPct:77.0,forestPct:68.0,renewablePct:96.0,co2PerCapita:0.04,birthRate:41.0,militaryPct:1.0,tourism:0.4,pressFree:0.42,currency:"CDF",language:"French",calling:"+243",govt:"Semi-presidential republic" },
+  "Tanzania":         { flag:"🇹🇿", continent:"Africa",    capital:"Dodoma",        population:67400000, area:945087,  gdp:73000000000,   gdpPerCap:1080, coastline:1424,highest:5895,density:71,  lifeExpectancy:66.0,hdi:0.549,medianAge:17.7,urbanPct:35.0,internetPct:30.0,literacyPct:78.0,forestPct:52.0,renewablePct:85.0,co2PerCapita:0.2,birthRate:35.0,militaryPct:0.9,tourism:1.5,pressFree:0.45,currency:"TZS",language:"Swahili/English",calling:"+255",govt:"Presidential republic" },
+  "South Africa":     { flag:"🇿🇦", continent:"Africa",    capital:"Pretoria",      population:60400000, area:1221037, gdp:380000000000,  gdpPerCap:6290, coastline:2798,highest:3450,density:49,  lifeExpectancy:64.0,hdi:0.713,medianAge:27.6,urbanPct:67.0,internetPct:70.0,literacyPct:87.0,forestPct:14.0,renewablePct:11.0,co2PerCapita:7.0,birthRate:19.0,militaryPct:1.0,tourism:10.2,pressFree:0.61,currency:"ZAR",language:"11 official languages",calling:"+27",govt:"Parliamentary republic" },
+  "Kenya":            { flag:"🇰🇪", continent:"Africa",    capital:"Nairobi",       population:54000000, area:580367,  gdp:113000000000,  gdpPerCap:2090, coastline:536, highest:5199,density:93,  lifeExpectancy:67.0,hdi:0.601,medianAge:20.1,urbanPct:28.0,internetPct:40.0,literacyPct:82.0,forestPct:34.0,renewablePct:81.0,co2PerCapita:0.4,birthRate:28.0,militaryPct:1.1,tourism:2.4,pressFree:0.55,currency:"KES",language:"Swahili/English",calling:"+254",govt:"Presidential republic" },
+  "Uganda":           { flag:"🇺🇬", continent:"Africa",    capital:"Kampala",       population:48500000, area:241038,  gdp:49000000000,   gdpPerCap:1010, coastline:0,   highest:5109,density:201, lifeExpectancy:63.0,hdi:0.550,medianAge:16.7,urbanPct:25.0,internetPct:24.0,literacyPct:76.0,forestPct:12.0,renewablePct:88.0,co2PerCapita:0.1,birthRate:36.0,militaryPct:1.3,tourism:1.4,pressFree:0.45,currency:"UGX",language:"English/Swahili",calling:"+256",govt:"Presidential republic" },
+  "Sudan":            { flag:"🇸🇩", continent:"Africa",    capital:"Khartoum",      population:48100000, area:1861484, gdp:35000000000,   gdpPerCap:730,  coastline:853, highest:3071,density:26,  lifeExpectancy:65.0,hdi:0.510,medianAge:19.5,urbanPct:35.0,internetPct:30.0,literacyPct:61.0,forestPct:10.0,renewablePct:65.0,co2PerCapita:0.5,birthRate:33.0,militaryPct:3.0,tourism:0.9,pressFree:0.20,currency:"SDG",language:"Arabic/English",calling:"+249",govt:"Military junta" },
+  "Algeria":          { flag:"🇩🇿", continent:"Africa",    capital:"Algiers",       population:44900000, area:2381741, gdp:195000000000,  gdpPerCap:4340, coastline:998, highest:3003,density:19,  lifeExpectancy:77.0,hdi:0.745,medianAge:28.7,urbanPct:73.0,internetPct:71.0,literacyPct:81.0,forestPct:0.8, renewablePct:0.5, co2PerCapita:3.5,birthRate:22.0,militaryPct:5.0,tourism:2.9,pressFree:0.27,currency:"DZD",language:"Arabic/Berber",calling:"+213",govt:"Presidential republic" },
+  "Morocco":          { flag:"🇲🇦", continent:"Africa",    capital:"Rabat",         population:37700000, area:446550,  gdp:142000000000,  gdpPerCap:3770, coastline:2945,highest:4167,density:84,  lifeExpectancy:76.0,hdi:0.698,medianAge:29.5,urbanPct:63.0,internetPct:84.0,literacyPct:73.0,forestPct:13.0,renewablePct:18.0,co2PerCapita:1.7,birthRate:18.0,militaryPct:3.5,tourism:14.5,pressFree:0.42,currency:"MAD",language:"Arabic/Berber",calling:"+212",govt:"Constitutional monarchy" },
+  "Angola":           { flag:"🇦🇴", continent:"Africa",    capital:"Luanda",        population:35500000, area:1246700, gdp:121000000000,  gdpPerCap:3410, coastline:1600,highest:2620,density:28,  lifeExpectancy:62.0,hdi:0.591,medianAge:16.9,urbanPct:67.0,internetPct:30.0,literacyPct:72.0,forestPct:46.0,renewablePct:64.0,co2PerCapita:1.5,birthRate:38.0,militaryPct:2.5,tourism:0.6,pressFree:0.40,currency:"AOA",language:"Portuguese",calling:"+244",govt:"Presidential republic" },
+  "Mozambique":       { flag:"🇲🇿", continent:"Africa",    capital:"Maputo",        population:33000000, area:801590,  gdp:18000000000,   gdpPerCap:550,  coastline:2470,highest:2436,density:41,  lifeExpectancy:60.0,hdi:0.461,medianAge:17.4,urbanPct:37.0,internetPct:18.0,literacyPct:60.0,forestPct:48.0,renewablePct:81.0,co2PerCapita:0.3,birthRate:38.0,militaryPct:1.0,tourism:0.7,pressFree:0.50,currency:"MZN",language:"Portuguese",calling:"+258",govt:"Presidential republic" },
+  "Ghana":            { flag:"🇬🇭", continent:"Africa",    capital:"Accra",         population:33400000, area:238533,  gdp:73000000000,   gdpPerCap:2200, coastline:539, highest:885, density:140, lifeExpectancy:64.0,hdi:0.632,medianAge:21.5,urbanPct:57.0,internetPct:55.0,literacyPct:79.0,forestPct:42.0,renewablePct:42.0,co2PerCapita:0.7,birthRate:29.0,militaryPct:0.6,tourism:0.9,pressFree:0.65,currency:"GHS",language:"English",calling:"+233",govt:"Presidential republic" },
+  "Madagascar":       { flag:"🇲🇬", continent:"Africa",    capital:"Antananarivo",  population:30000000, area:587041,  gdp:15000000000,   gdpPerCap:500,  coastline:4828,highest:2876,density:51,  lifeExpectancy:67.0,hdi:0.501,medianAge:19.6,urbanPct:39.0,internetPct:22.0,literacyPct:75.0,forestPct:21.0,renewablePct:80.0,co2PerCapita:0.2,birthRate:32.0,militaryPct:0.7,tourism:0.4,pressFree:0.45,currency:"MGA",language:"Malagasy/French",calling:"+261",govt:"Presidential republic" },
+  "Cameroon":         { flag:"🇨🇲", continent:"Africa",    capital:"Yaoundé",       population:28500000, area:475442,  gdp:44000000000,   gdpPerCap:1540, coastline:402, highest:4095,density:60,  lifeExpectancy:61.0,hdi:0.587,medianAge:19.0,urbanPct:58.0,internetPct:38.0,literacyPct:77.0,forestPct:42.0,renewablePct:78.0,co2PerCapita:0.3,birthRate:34.0,militaryPct:1.0,tourism:0.8,pressFree:0.34,currency:"XAF",language:"French/English",calling:"+237",govt:"Presidential republic" },
+  "Ivory Coast":      { flag:"🇨🇮", continent:"Africa",    capital:"Yamoussoukro",  population:28100000, area:322463,  gdp:70000000000,   gdpPerCap:2490, coastline:515, highest:1752,density:87,  lifeExpectancy:61.0,hdi:0.572,medianAge:19.1,urbanPct:52.0,internetPct:46.0,literacyPct:89.0,forestPct:32.0,renewablePct:43.0,co2PerCapita:0.4,birthRate:33.0,militaryPct:1.0,tourism:1.0,pressFree:0.46,currency:"XOF",language:"French",calling:"+225",govt:"Presidential republic" },
+  "Niger":            { flag:"🇳🇪", continent:"Africa",    capital:"Niamey",        population:26200000, area:1267000, gdp:15000000000,   gdpPerCap:570,  coastline:0,   highest:2022,density:21,  lifeExpectancy:62.0,hdi:0.400,medianAge:15.3,urbanPct:17.0,internetPct:18.0,literacyPct:35.0,forestPct:1.0, renewablePct:75.0,co2PerCapita:0.1,birthRate:47.0,militaryPct:1.0,tourism:0.2,pressFree:0.42,currency:"XOF",language:"French",calling:"+227",govt:"Presidential republic" },
+  "Mali":             { flag:"🇲🇱", continent:"Africa",    capital:"Bamako",        population:22800000, area:1240192, gdp:18000000000,   gdpPerCap:790,  coastline:0,   highest:1155,density:18,  lifeExpectancy:58.0,hdi:0.428,medianAge:16.3,urbanPct:44.0,internetPct:30.0,literacyPct:35.0,forestPct:11.0,renewablePct:43.0,co2PerCapita:0.1,birthRate:42.0,militaryPct:2.5,tourism:0.2,pressFree:0.36,currency:"XOF",language:"French",calling:"+223",govt:"Transitional military" },
+  "Burkina Faso":     { flag:"🇧🇫", continent:"Africa",    capital:"Ouagadougou",   population:22800000, area:272967,  gdp:18000000000,   gdpPerCap:790,  coastline:0,   highest:749, density:84,  lifeExpectancy:61.0,hdi:0.449,medianAge:17.0,urbanPct:32.0,internetPct:22.0,literacyPct:46.0,forestPct:21.0,renewablePct:73.0,co2PerCapita:0.2,birthRate:36.0,militaryPct:1.5,tourism:0.2,pressFree:0.30,currency:"XOF",language:"French",calling:"+226",govt:"Military junta" },
+  "Malawi":           { flag:"🇲🇼", continent:"Africa",    capital:"Lilongwe",      population:20400000, area:118484,  gdp:12000000000,   gdpPerCap:590,  coastline:0,   highest:3002,density:172, lifeExpectancy:64.0,hdi:0.512,medianAge:18.0,urbanPct:18.0,internetPct:15.0,literacyPct:65.0,forestPct:33.0,renewablePct:84.0,co2PerCapita:0.1,birthRate:33.0,militaryPct:0.7,tourism:0.5,pressFree:0.50,currency:"MWK",language:"English/Chichewa",calling:"+265",govt:"Presidential republic" },
+  "Zambia":           { flag:"🇿🇲", continent:"Africa",    capital:"Lusaka",        population:20000000, area:752618,  gdp:29000000000,   gdpPerCap:1450, coastline:0,   highest:2301,density:27,  lifeExpectancy:63.0,hdi:0.595,medianAge:17.6,urbanPct:45.0,internetPct:30.0,literacyPct:87.0,forestPct:60.0,renewablePct:90.0,co2PerCapita:0.3,birthRate:34.0,militaryPct:1.0,tourism:0.8,pressFree:0.55,currency:"ZMW",language:"English",calling:"+260",govt:"Presidential republic" },
+  "Senegal":          { flag:"🇸🇳", continent:"Africa",    capital:"Dakar",         population:17700000, area:196722,  gdp:28000000000,   gdpPerCap:1580, coastline:531, highest:581, density:90,  lifeExpectancy:67.0,hdi:0.517,medianAge:19.0,urbanPct:48.0,internetPct:46.0,literacyPct:58.0,forestPct:45.0,renewablePct:30.0,co2PerCapita:0.7,birthRate:32.0,militaryPct:1.4,tourism:1.0,pressFree:0.60,currency:"XOF",language:"French",calling:"+221",govt:"Semi-presidential republic" },
+  "Chad":             { flag:"🇹🇩", continent:"Africa",    capital:"N'Djamena",     population:17700000, area:1284000, gdp:12000000000,   gdpPerCap:680,  coastline:0,   highest:3445,density:14,  lifeExpectancy:54.0,hdi:0.394,medianAge:16.6,urbanPct:24.0,internetPct:14.0,literacyPct:22.0,forestPct:9.0, renewablePct:73.0,co2PerCapita:0.05,birthRate:42.0,militaryPct:1.5,tourism:0.1,pressFree:0.30,currency:"XAF",language:"French/Arabic",calling:"+235",govt:"Military junta" },
+  "Somalia":          { flag:"🇸🇴", continent:"Africa",    capital:"Mogadishu",     population:17600000, area:637657,  gdp:8000000000,    gdpPerCap:450,  coastline:3025,highest:2416,density:28,  lifeExpectancy:56.0,hdi:0.380,medianAge:16.7,urbanPct:46.0,internetPct:18.0,literacyPct:40.0,forestPct:10.0,renewablePct:94.0,co2PerCapita:0.04,birthRate:42.0,militaryPct:1.2,tourism:0.0,pressFree:0.30,currency:"SOS",language:"Somali/Arabic",calling:"+252",govt:"Federal republic" },
+  "Zimbabwe":         { flag:"🇿🇼", continent:"Africa",    capital:"Harare",        population:16300000, area:390757,  gdp:27000000000,   gdpPerCap:1660, coastline:0,   highest:2592,density:42,  lifeExpectancy:61.0,hdi:0.593,medianAge:18.7,urbanPct:32.0,internetPct:30.0,literacyPct:88.0,forestPct:36.0,renewablePct:73.0,co2PerCapita:0.7,birthRate:31.0,militaryPct:2.0,tourism:1.4,pressFree:0.40,currency:"ZWL",language:"English",calling:"+263",govt:"Presidential republic" },
+  "Guinea":           { flag:"🇬🇳", continent:"Africa",    capital:"Conakry",       population:13800000, area:245857,  gdp:15000000000,   gdpPerCap:1090, coastline:320, highest:1752,density:56,  lifeExpectancy:61.0,hdi:0.465,medianAge:18.5,urbanPct:36.0,internetPct:23.0,literacyPct:39.0,forestPct:25.0,renewablePct:65.0,co2PerCapita:0.3,birthRate:34.0,militaryPct:1.5,tourism:0.1,pressFree:0.45,currency:"GNF",language:"French",calling:"+224",govt:"Military junta" },
+  "Rwanda":           { flag:"🇷🇼", continent:"Africa",    capital:"Kigali",        population:13700000, area:26338,   gdp:11000000000,   gdpPerCap:800,  coastline:0,   highest:4519,density:520, lifeExpectancy:67.0,hdi:0.548,medianAge:20.2,urbanPct:17.0,internetPct:30.0,literacyPct:73.0,forestPct:19.0,renewablePct:82.0,co2PerCapita:0.1,birthRate:30.0,militaryPct:1.2,tourism:1.0,pressFree:0.50,currency:"RWF",language:"Kinyarwanda",calling:"+250",govt:"Presidential republic" },
+  "Benin":            { flag:"🇧🇯", continent:"Africa",    capital:"Porto-Novo",    population:13300000, area:112622,  gdp:17000000000,   gdpPerCap:1280, coastline:121, highest:658, density:118, lifeExpectancy:62.0,hdi:0.525,medianAge:17.7,urbanPct:48.0,internetPct:22.0,literacyPct:45.0,forestPct:40.0,renewablePct:65.0,co2PerCapita:0.3,birthRate:35.0,militaryPct:0.8,tourism:0.3,pressFree:0.50,currency:"XOF",language:"French",calling:"+229",govt:"Presidential republic" },
+  "Burundi":          { flag:"🇧🇮", continent:"Africa",    capital:"Gitega",        population:12900000, area:27834,   gdp:3000000000,    gdpPerCap:230,  coastline:0,   highest:2684,density:463, lifeExpectancy:62.0,hdi:0.426,medianAge:17.0,urbanPct:14.0,internetPct:11.0,literacyPct:73.0,forestPct:11.0,renewablePct:96.0,co2PerCapita:0.05,birthRate:35.0,militaryPct:2.0,tourism:0.3,pressFree:0.30,currency:"BIF",language:"Kirundi/French",calling:"+257",govt:"Presidential republic" },
+  "Tunisia":          { flag:"🇹🇳", continent:"Africa",    capital:"Tunis",         population:12400000, area:163610,  gdp:46000000000,   gdpPerCap:3710, coastline:1148,highest:1544,density:76,  lifeExpectancy:77.0,hdi:0.731,medianAge:32.8,urbanPct:69.0,internetPct:66.0,literacyPct:81.0,forestPct:12.0,renewablePct:13.0,co2PerCapita:2.4,birthRate:17.0,militaryPct:2.0,tourism:9.4,pressFree:0.40,currency:"TND",language:"Arabic",calling:"+216",govt:"Parliamentary republic" },
+  "South Sudan":      { flag:"🇸🇸", continent:"Africa",    capital:"Juba",          population:11400000, area:619745,  gdp:5000000000,    gdpPerCap:440,  coastline:0,   highest:3187,density:18,  lifeExpectancy:55.0,hdi:0.385,medianAge:19.0,urbanPct:20.0,internetPct:9.0, literacyPct:35.0,forestPct:11.0,renewablePct:75.0,co2PerCapita:0.1,birthRate:36.0,militaryPct:3.0,tourism:0.0,pressFree:0.30,currency:"SSP",language:"English",calling:"+211",govt:"Transitional government" },
+  "Togo":             { flag:"🇹🇬", continent:"Africa",    capital:"Lomé",          population:8800000,  area:56785,   gdp:8000000000,    gdpPerCap:910,  coastline:56,  highest:986, density:155, lifeExpectancy:61.0,hdi:0.547,medianAge:19.4,urbanPct:43.0,internetPct:25.0,literacyPct:66.0,forestPct:22.0,renewablePct:55.0,co2PerCapita:0.2,birthRate:33.0,militaryPct:1.0,tourism:0.5,pressFree:0.45,currency:"XOF",language:"French",calling:"+228",govt:"Presidential republic" },
+  "Sierra Leone":     { flag:"🇸🇱", continent:"Africa",    capital:"Freetown",      population:8600000,  area:71740,   gdp:4000000000,    gdpPerCap:470,  coastline:402, highest:1948,density:120, lifeExpectancy:55.0,hdi:0.477,medianAge:19.4,urbanPct:43.0,internetPct:15.0,literacyPct:43.0,forestPct:42.0,renewablePct:78.0,co2PerCapita:0.1,birthRate:32.0,militaryPct:1.0,tourism:0.1,pressFree:0.55,currency:"SLL",language:"English",calling:"+232",govt:"Presidential republic" },
+  "Libya":            { flag:"🇱🇾", continent:"Africa",    capital:"Tripoli",       population:7000000,  area:1759540, gdp:50000000000,   gdpPerCap:7140, coastline:1770,highest:2267,density:4,   lifeExpectancy:73.0,hdi:0.746,medianAge:28.0,urbanPct:81.0,internetPct:78.0,literacyPct:85.0,forestPct:0.1,renewablePct:2.0, co2PerCapita:9.0,birthRate:18.0,militaryPct:6.0,tourism:0.6,pressFree:0.18,currency:"LYD",language:"Arabic",calling:"+218",govt:"Transitional government" },
+  "Republic of Congo":{ flag:"🇨🇬", continent:"Africa",    capital:"Brazzaville",   population:6100000,  area:342000,  gdp:14000000000,   gdpPerCap:2300, coastline:169, highest:1020,density:18,  lifeExpectancy:64.0,hdi:0.571,medianAge:19.4,urbanPct:68.0,internetPct:32.0,literacyPct:80.0,forestPct:65.0,renewablePct:85.0,co2PerCapita:1.4,birthRate:31.0,militaryPct:1.5,tourism:0.2,pressFree:0.46,currency:"XAF",language:"French",calling:"+242",govt:"Presidential republic" },
+  "Liberia":          { flag:"🇱🇷", continent:"Africa",    capital:"Monrovia",      population:5300000,  area:111369,  gdp:4000000000,    gdpPerCap:750,  coastline:579, highest:1447,density:48,  lifeExpectancy:64.0,hdi:0.480,medianAge:19.0,urbanPct:52.0,internetPct:21.0,literacyPct:48.0,forestPct:73.0,renewablePct:95.0,co2PerCapita:0.2,birthRate:32.0,militaryPct:0.7,tourism:0.1,pressFree:0.50,currency:"LRD",language:"English",calling:"+231",govt:"Presidential republic" },
+  "Central African Rep.":{flag:"🇨🇫",continent:"Africa",   capital:"Bangui",        population:5000000,  area:622984,  gdp:2500000000,    gdpPerCap:500,  coastline:0,   highest:1410,density:8,   lifeExpectancy:55.0,hdi:0.404,medianAge:14.5,urbanPct:42.0,internetPct:8.0, literacyPct:37.0,forestPct:36.0,renewablePct:85.0,co2PerCapita:0.06,birthRate:42.0,militaryPct:1.5,tourism:0.1,pressFree:0.20,currency:"XAF",language:"French/Sango",calling:"+236",govt:"Presidential republic" },
+  "Mauritania":       { flag:"🇲🇷", continent:"Africa",    capital:"Nouakchott",    population:4900000,  area:1030700, gdp:10000000000,   gdpPerCap:2040, coastline:754, highest:915, density:5,   lifeExpectancy:65.0,hdi:0.556,medianAge:21.5,urbanPct:56.0,internetPct:21.0,literacyPct:54.0,forestPct:0.3, renewablePct:32.0,co2PerCapita:0.8,birthRate:32.0,militaryPct:3.0,tourism:0.1,pressFree:0.45,currency:"MRU",language:"Arabic",calling:"+222",govt:"Presidential republic" },
+  "Eritrea":          { flag:"🇪🇷", continent:"Africa",    capital:"Asmara",        population:3700000,  area:117600,  gdp:2000000000,    gdpPerCap:540,  coastline:2234,highest:3018,density:31,  lifeExpectancy:66.0,hdi:0.492,medianAge:19.0,urbanPct:42.0,internetPct:9.0, literacyPct:76.0,forestPct:9.0, renewablePct:81.0,co2PerCapita:0.1,birthRate:30.0,militaryPct:5.0,tourism:0.1,pressFree:0.10,currency:"ERN",language:"Tigrinya/Arabic",calling:"+291",govt:"Presidential republic" },
+  "Namibia":          { flag:"🇳🇦", continent:"Africa",    capital:"Windhoek",      population:2600000,  area:825615,  gdp:13000000000,   gdpPerCap:5000, coastline:1572,highest:2573,density:3,   lifeExpectancy:64.0,hdi:0.615,medianAge:21.7,urbanPct:52.0,internetPct:46.0,literacyPct:92.0,forestPct:8.0, renewablePct:34.0,co2PerCapita:1.5,birthRate:27.0,militaryPct:3.5,tourism:1.6,pressFree:0.80,currency:"NAD",language:"English",calling:"+264",govt:"Presidential republic" },
+  "Gambia":           { flag:"🇬🇲", continent:"Africa",    capital:"Banjul",        population:2600000,  area:11295,   gdp:2000000000,    gdpPerCap:770,  coastline:80,  highest:53,  density:230, lifeExpectancy:62.0,hdi:0.500,medianAge:17.7,urbanPct:64.0,internetPct:26.0,literacyPct:50.0,forestPct:48.0,renewablePct:65.0,co2PerCapita:0.2,birthRate:38.0,militaryPct:0.7,tourism:0.6,pressFree:0.50,currency:"GMD",language:"English",calling:"+220",govt:"Presidential republic" },
+  "Botswana":         { flag:"🇧🇼", continent:"Africa",    capital:"Gaborone",      population:2700000,  area:581730,  gdp:18000000000,   gdpPerCap:6670, coastline:0,   highest:1489,density:5,   lifeExpectancy:69.0,hdi:0.708,medianAge:24.0,urbanPct:72.0,internetPct:48.0,literacyPct:87.0,forestPct:20.0,renewablePct:17.0,co2PerCapita:2.5,birthRate:23.0,militaryPct:2.5,tourism:2.5,pressFree:0.70,currency:"BWP",language:"English",calling:"+267",govt:"Parliamentary republic" },
+  "Gabon":            { flag:"🇬🇦", continent:"Africa",    capital:"Libreville",    population:2400000,  area:267668,  gdp:19000000000,   gdpPerCap:7920, coastline:885, highest:1575,density:9,   lifeExpectancy:66.0,hdi:0.706,medianAge:21.4,urbanPct:90.0,internetPct:58.0,literacyPct:84.0,forestPct:89.0,renewablePct:78.0,co2PerCapita:2.5,birthRate:27.0,militaryPct:1.2,tourism:0.2,pressFree:0.55,currency:"XAF",language:"French",calling:"+241",govt:"Presidential republic" },
+  "Lesotho":          { flag:"🇱🇸", continent:"Africa",    capital:"Maseru",        population:2300000,  area:30355,   gdp:2500000000,    gdpPerCap:1090, coastline:0,   highest:3482,density:76,  lifeExpectancy:54.0,hdi:0.514,medianAge:22.5,urbanPct:29.0,internetPct:36.0,literacyPct:79.0,forestPct:1.6, renewablePct:50.0,co2PerCapita:0.1,birthRate:26.0,militaryPct:1.5,tourism:0.4,pressFree:0.60,currency:"LSL",language:"English/Sesotho",calling:"+266",govt:"Parliamentary monarchy" },
+  "Guinea-Bissau":    { flag:"🇬🇼", continent:"Africa",    capital:"Bissau",        population:2100000,  area:36125,   gdp:1700000000,    gdpPerCap:810,  coastline:350, highest:300, density:58,  lifeExpectancy:58.0,hdi:0.483,medianAge:18.3,urbanPct:45.0,internetPct:11.0,literacyPct:53.0,forestPct:73.0,renewablePct:90.0,co2PerCapita:0.1,birthRate:33.0,militaryPct:1.5,tourism:0.05,pressFree:0.40,currency:"XOF",language:"Portuguese",calling:"+245",govt:"Semi-presidential republic" },
+  "Equatorial Guinea":{ flag:"🇬🇶", continent:"Africa",    capital:"Malabo",        population:1500000,  area:28051,   gdp:12000000000,   gdpPerCap:8000, coastline:296, highest:3008,density:53,  lifeExpectancy:58.0,hdi:0.596,medianAge:21.0,urbanPct:73.0,internetPct:34.0,literacyPct:95.0,forestPct:55.0,renewablePct:30.0,co2PerCapita:4.5,birthRate:32.0,militaryPct:1.0,tourism:0.1,pressFree:0.10,currency:"XAF",language:"Spanish/French",calling:"+240",govt:"Presidential republic" },
+  "Mauritius":        { flag:"🇲🇺", continent:"Africa",    capital:"Port Louis",    population:1300000,  area:2040,    gdp:14000000000,   gdpPerCap:10770,coastline:177, highest:828, density:637, lifeExpectancy:74.0,hdi:0.802,medianAge:37.4,urbanPct:40.0,internetPct:67.0,literacyPct:91.0,forestPct:19.0,renewablePct:21.0,co2PerCapita:3.0,birthRate:10.0,militaryPct:0.2,tourism:1.4,pressFree:0.65,currency:"MUR",language:"English/French",calling:"+230",govt:"Parliamentary republic" },
+  "Eswatini":         { flag:"🇸🇿", continent:"Africa",    capital:"Mbabane",       population:1200000,  area:17364,   gdp:5000000000,    gdpPerCap:4170, coastline:0,   highest:1862,density:69,  lifeExpectancy:58.0,hdi:0.610,medianAge:23.0,urbanPct:30.0,internetPct:30.0,literacyPct:89.0,forestPct:29.0,renewablePct:65.0,co2PerCapita:1.0,birthRate:24.0,militaryPct:1.0,tourism:0.4,pressFree:0.45,currency:"SZL",language:"English/Siswati",calling:"+268",govt:"Absolute monarchy" },
+  "Djibouti":         { flag:"🇩🇯", continent:"Africa",    capital:"Djibouti",      population:1100000,  area:23200,   gdp:4000000000,    gdpPerCap:3640, coastline:314, highest:2028,density:47,  lifeExpectancy:67.0,hdi:0.515,medianAge:23.0,urbanPct:78.0,internetPct:27.0,literacyPct:78.0,forestPct:0.2,renewablePct:50.0,co2PerCapita:0.4,birthRate:21.0,militaryPct:3.5,tourism:0.1,pressFree:0.30,currency:"DJF",language:"Arabic/French",calling:"+253",govt:"Presidential republic" },
+  "Comoros":          { flag:"🇰🇲", continent:"Africa",    capital:"Moroni",        population:850000,   area:1862,    gdp:1300000000,    gdpPerCap:1530, coastline:340, highest:2360,density:456, lifeExpectancy:64.0,hdi:0.558,medianAge:20.5,urbanPct:29.0,internetPct:22.0,literacyPct:78.0,forestPct:17.0,renewablePct:65.0,co2PerCapita:0.2,birthRate:30.0,militaryPct:1.0,tourism:0.05,pressFree:0.40,currency:"KMF",language:"Arabic/French",calling:"+269",govt:"Federal republic" },
+  "Cabo Verde":       { flag:"🇨🇻", continent:"Africa",    capital:"Praia",         population:600000,   area:4033,    gdp:2500000000,    gdpPerCap:4170, coastline:965, highest:2829,density:149, lifeExpectancy:73.0,hdi:0.662,medianAge:25.0,urbanPct:68.0,internetPct:57.0,literacyPct:87.0,forestPct:12.0,renewablePct:32.0,co2PerCapita:1.5,birthRate:18.0,militaryPct:0.5,tourism:0.9,pressFree:0.78,currency:"CVE",language:"Portuguese",calling:"+238",govt:"Semi-presidential republic" },
+  "São Tomé & Príncipe":{flag:"🇸🇹",continent:"Africa",   capital:"São Tomé",      population:230000,   area:964,     gdp:550000000,     gdpPerCap:2390, coastline:209, highest:2024,density:239, lifeExpectancy:70.0,hdi:0.618,medianAge:19.5,urbanPct:74.0,internetPct:30.0,literacyPct:93.0,forestPct:55.0,renewablePct:60.0,co2PerCapita:1.0,birthRate:30.0,militaryPct:0.5,tourism:0.04,pressFree:0.75,currency:"STN",language:"Portuguese",calling:"+239",govt:"Semi-presidential republic" },
+  "Seychelles":       { flag:"🇸🇨", continent:"Africa",    capital:"Victoria",      population:120000,   area:455,     gdp:1900000000,    gdpPerCap:15840,coastline:491, highest:905, density:264, lifeExpectancy:73.0,hdi:0.813,medianAge:35.0,urbanPct:57.0,internetPct:80.0,literacyPct:96.0,forestPct:73.0,renewablePct:6.0, co2PerCapita:5.5,birthRate:14.0,militaryPct:1.5,tourism:0.4,pressFree:0.70,currency:"SCR",language:"Creole/English/French",calling:"+248",govt:"Presidential republic" },
+
+  // ============ N. AMERICA ============
+  "United States":    { flag:"🇺🇸", continent:"N. America",capital:"Washington, D.C.",population:335000000,area:9833520, gdp:27820000000000,gdpPerCap:83010,coastline:19552,highest:6190,density:36,  lifeExpectancy:77.4,hdi:0.927,medianAge:38.9,urbanPct:83.0,internetPct:92.0,literacyPct:99.0,forestPct:34.0,renewablePct:22.0,co2PerCapita:14.4,birthRate:11.0,militaryPct:3.5,tourism:79.3,pressFree:0.69,currency:"USD",language:"English",calling:"+1",govt:"Federal republic" },
+  "Mexico":           { flag:"🇲🇽", continent:"N. America",capital:"Mexico City",   population:128500000,area:1964375, gdp:1789000000000, gdpPerCap:13920,coastline:9330,highest:5636,density:65,  lifeExpectancy:75.0,hdi:0.781,medianAge:29.3,urbanPct:80.0,internetPct:78.0,literacyPct:95.0,forestPct:34.0,renewablePct:15.0,co2PerCapita:4.0,birthRate:17.0,militaryPct:0.7,tourism:42.2,pressFree:0.46,currency:"MXN",language:"Spanish",calling:"+52",govt:"Federal republic" },
+  "Canada":           { flag:"🇨🇦", continent:"N. America",capital:"Ottawa",        population:40000000, area:9984670, gdp:2140000000000, gdpPerCap:53430,coastline:202080,highest:5959,density:4, lifeExpectancy:82.7,hdi:0.935,medianAge:41.8,urbanPct:83.0,internetPct:93.0,literacyPct:99.0,forestPct:39.0,renewablePct:67.0,co2PerCapita:15.4,birthRate:9.8, militaryPct:1.3,tourism:22.1,pressFree:0.84,currency:"CAD",language:"English/French",calling:"+1",govt:"Federal parliamentary monarchy" },
+  "Guatemala":        { flag:"🇬🇹", continent:"N. America",capital:"Guatemala City",population:17900000, area:108889,  gdp:86000000000,   gdpPerCap:4800, coastline:400, highest:4220,density:164, lifeExpectancy:72.0,hdi:0.627,medianAge:23.0,urbanPct:52.0,internetPct:50.0,literacyPct:83.0,forestPct:33.0,renewablePct:62.0,co2PerCapita:1.0,birthRate:23.0,militaryPct:0.4,tourism:3.2,pressFree:0.55,currency:"GTQ",language:"Spanish",calling:"+502",govt:"Presidential republic" },
+  "Honduras":         { flag:"🇭🇳", continent:"N. America",capital:"Tegucigalpa",   population:10500000, area:112492,  gdp:31000000000,   gdpPerCap:2950, coastline:823, highest:2870,density:93,  lifeExpectancy:70.0,hdi:0.621,medianAge:24.5,urbanPct:58.0,internetPct:46.0,literacyPct:88.0,forestPct:57.0,renewablePct:38.0,co2PerCapita:1.0,birthRate:22.0,militaryPct:1.6,tourism:0.9,pressFree:0.40,currency:"HNL",language:"Spanish",calling:"+504",govt:"Presidential republic" },
+  "Cuba":             { flag:"🇨🇺", continent:"N. America",capital:"Havana",        population:11200000, area:109884,  gdp:107000000000,  gdpPerCap:9550, coastline:3735,highest:2005,density:102, lifeExpectancy:78.0,hdi:0.764,medianAge:42.0,urbanPct:77.0,internetPct:71.0,literacyPct:99.0,forestPct:31.0,renewablePct:18.0,co2PerCapita:2.5,birthRate:9.0, militaryPct:2.5,tourism:2.5,pressFree:0.05,currency:"CUP",language:"Spanish",calling:"+53",govt:"One-party republic" },
+  "Nicaragua":        { flag:"🇳🇮", continent:"N. America",capital:"Managua",       population:7000000,  area:130373,  gdp:15000000000,   gdpPerCap:2140, coastline:910, highest:2444,density:54,  lifeExpectancy:74.0,hdi:0.667,medianAge:27.0,urbanPct:59.0,internetPct:50.0,literacyPct:82.0,forestPct:25.0,renewablePct:55.0,co2PerCapita:0.9,birthRate:20.0,militaryPct:0.7,tourism:1.5,pressFree:0.20,currency:"NIO",language:"Spanish",calling:"+505",govt:"Presidential republic" },
+  "Costa Rica":       { flag:"🇨🇷", continent:"N. America",capital:"San José",      population:5200000,  area:51100,   gdp:86000000000,   gdpPerCap:16540,coastline:1290,highest:3819,density:102, lifeExpectancy:80.0,hdi:0.811,medianAge:34.0,urbanPct:80.0,internetPct:82.0,literacyPct:98.0,forestPct:60.0,renewablePct:99.0,co2PerCapita:2.0,birthRate:13.0,militaryPct:0.6,tourism:3.5,pressFree:0.92,currency:"CRC",language:"Spanish",calling:"+506",govt:"Presidential republic" },
+  "Panama":           { flag:"🇵🇦", continent:"N. America",capital:"Panama City",   population:4400000,  area:75417,   gdp:76000000000,   gdpPerCap:17370,coastline:2490,highest:3475,density:58,  lifeExpectancy:78.0,hdi:0.820,medianAge:30.5,urbanPct:68.0,internetPct:73.0,literacyPct:96.0,forestPct:60.0,renewablePct:38.0,co2PerCapita:2.5,birthRate:18.0,militaryPct:0.0,tourism:2.0,pressFree:0.55,currency:"PAB",language:"Spanish",calling:"+507",govt:"Presidential republic" },
+  "Dominican Rep.":   { flag:"🇩🇴", continent:"N. America",capital:"Santo Domingo", population:11200000, area:48671,   gdp:114000000000,  gdpPerCap:10180,coastline:1288,highest:3098,density:230, lifeExpectancy:74.0,hdi:0.766,medianAge:28.0,urbanPct:83.0,internetPct:77.0,literacyPct:94.0,forestPct:42.0,renewablePct:18.0,co2PerCapita:2.5,birthRate:18.0,militaryPct:0.7,tourism:7.5,pressFree:0.55,currency:"DOP",language:"Spanish",calling:"+1",govt:"Presidential republic" },
+  "Haiti":            { flag:"🇭🇹", continent:"N. America",capital:"Port-au-Prince",population:11800000, area:27750,   gdp:20000000000,   gdpPerCap:1690, coastline:1771,highest:2680,density:425, lifeExpectancy:64.0,hdi:0.552,medianAge:24.0,urbanPct:58.0,internetPct:32.0,literacyPct:72.0,forestPct:12.0,renewablePct:43.0,co2PerCapita:0.3,birthRate:23.0,militaryPct:0.0,tourism:0.5,pressFree:0.40,currency:"HTG",language:"French/Haitian Creole",calling:"+509",govt:"Transitional government" },
+  "El Salvador":      { flag:"🇸🇻", continent:"N. America",capital:"San Salvador",  population:6300000,  area:21041,   gdp:32000000000,   gdpPerCap:5080, coastline:307, highest:2730,density:299, lifeExpectancy:71.0,hdi:0.673,medianAge:27.0,urbanPct:73.0,internetPct:57.0,literacyPct:89.0,forestPct:14.0,renewablePct:60.0,co2PerCapita:1.1,birthRate:18.0,militaryPct:1.0,tourism:1.4,pressFree:0.30,currency:"USD",language:"Spanish",calling:"+503",govt:"Presidential republic" },
+  "Jamaica":          { flag:"🇯🇲", continent:"N. America",capital:"Kingston",      population:2800000,  area:10991,   gdp:15000000000,   gdpPerCap:5360, coastline:1022,highest:2256,density:255, lifeExpectancy:74.0,hdi:0.699,medianAge:31.0,urbanPct:56.0,internetPct:69.0,literacyPct:88.0,forestPct:55.0,renewablePct:24.0,co2PerCapita:2.5,birthRate:12.0,militaryPct:0.7,tourism:2.5,pressFree:0.65,currency:"JMD",language:"English",calling:"+1",govt:"Parliamentary monarchy" },
+  "Trinidad & Tobago":{ flag:"🇹🇹", continent:"N. America",capital:"Port of Spain", population:1500000,  area:5130,    gdp:28000000000,   gdpPerCap:18700,coastline:362, highest:940, density:292, lifeExpectancy:73.0,hdi:0.810,medianAge:37.0,urbanPct:53.0,internetPct:78.0,literacyPct:99.0,forestPct:44.0,renewablePct:1.0, co2PerCapita:24.0,birthRate:12.0,militaryPct:0.7,tourism:0.4,pressFree:0.65,currency:"TTD",language:"English",calling:"+1",govt:"Parliamentary republic" },
+  "Bahamas":          { flag:"🇧🇸", continent:"N. America",capital:"Nassau",        population:410000,   area:13943,   gdp:13000000000,   gdpPerCap:31700,coastline:3542,highest:63,  density:29,  lifeExpectancy:73.0,hdi:0.812,medianAge:34.0,urbanPct:83.0,internetPct:91.0,literacyPct:96.0,forestPct:51.0,renewablePct:1.0, co2PerCapita:6.0,birthRate:12.0,militaryPct:0.7,tourism:2.4,pressFree:0.78,currency:"BSD",language:"English",calling:"+1",govt:"Parliamentary monarchy" },
+  "Belize":           { flag:"🇧🇿", continent:"N. America",capital:"Belmopan",      population:410000,   area:22966,   gdp:2500000000,    gdpPerCap:6100, coastline:386, highest:1124,density:18,  lifeExpectancy:74.0,hdi:0.708,medianAge:25.0,urbanPct:46.0,internetPct:52.0,literacyPct:82.0,forestPct:61.0,renewablePct:55.0,co2PerCapita:1.5,birthRate:20.0,militaryPct:1.2,tourism:0.5,pressFree:0.55,currency:"BZD",language:"English",calling:"+501",govt:"Parliamentary monarchy" },
+  "Barbados":         { flag:"🇧🇧", continent:"N. America",capital:"Bridgetown",    population:290000,   area:430,     gdp:6000000000,    gdpPerCap:20700,coastline:97,  highest:336, density:674, lifeExpectancy:79.0,hdi:0.790,medianAge:40.0,urbanPct:31.0,internetPct:88.0,literacyPct:99.0,forestPct:15.0,renewablePct:6.0, co2PerCapita:4.5,birthRate:11.0,militaryPct:0.7,tourism:0.5,pressFree:0.78,currency:"BBD",language:"English",calling:"+1",govt:"Parliamentary republic" },
+  "Saint Lucia":      { flag:"🇱🇨", continent:"N. America",capital:"Castries",      population:180000,   area:616,     gdp:2000000000,    gdpPerCap:11100,coastline:158, highest:950, density:292, lifeExpectancy:76.0,hdi:0.715,medianAge:36.0,urbanPct:19.0,internetPct:65.0,literacyPct:90.0,forestPct:46.0,renewablePct:2.0, co2PerCapita:2.5,birthRate:12.0,militaryPct:0.0,tourism:0.4,pressFree:0.75,currency:"XCD",language:"English",calling:"+1",govt:"Parliamentary monarchy" },
+  "Grenada":          { flag:"🇬🇩", continent:"N. America",capital:"St. George's",  population:125000,   area:344,     gdp:1100000000,    gdpPerCap:8800, coastline:121, highest:840, density:363, lifeExpectancy:75.0,hdi:0.795,medianAge:32.0,urbanPct:36.0,internetPct:62.0,literacyPct:99.0,forestPct:52.0,renewablePct:5.0, co2PerCapita:2.5,birthRate:14.0,militaryPct:0.0,tourism:0.2,pressFree:0.78,currency:"XCD",language:"English",calling:"+1",govt:"Parliamentary monarchy" },
+  "Antigua & Barbuda":{ flag:"🇦🇬", continent:"N. America",capital:"St. John's",    population:100000,   area:442,     gdp:1700000000,    gdpPerCap:17000,coastline:153, highest:402, density:226, lifeExpectancy:77.0,hdi:0.791,medianAge:33.0,urbanPct:24.0,internetPct:80.0,literacyPct:99.0,forestPct:22.0,renewablePct:1.0, co2PerCapita:5.5,birthRate:13.0,militaryPct:0.6,tourism:0.3,pressFree:0.75,currency:"XCD",language:"English",calling:"+1",govt:"Parliamentary monarchy" },
+  "Dominica":         { flag:"🇩🇲", continent:"N. America",capital:"Roseau",        population:72000,    area:751,     gdp:600000000,     gdpPerCap:8330, coastline:148, highest:1447,density:96,  lifeExpectancy:78.0,hdi:0.720,medianAge:34.0,urbanPct:71.0,internetPct:71.0,literacyPct:94.0,forestPct:57.0,renewablePct:30.0,co2PerCapita:2.0,birthRate:13.0,militaryPct:0.0,tourism:0.1,pressFree:0.80,currency:"XCD",language:"English",calling:"+1",govt:"Parliamentary republic" },
+  "Saint Kitts & Nevis":{flag:"🇰🇳",continent:"N. America",capital:"Basseterre",   population:47000,    area:261,     gdp:900000000,     gdpPerCap:19150,coastline:135, highest:1156,density:180, lifeExpectancy:74.0,hdi:0.838,medianAge:36.0,urbanPct:31.0,internetPct:79.0,literacyPct:97.0,forestPct:42.0,renewablePct:2.0, co2PerCapita:4.0,birthRate:12.0,militaryPct:0.0,tourism:0.1,pressFree:0.80,currency:"XCD",language:"English",calling:"+1",govt:"Federal monarchy" },
+
+  // ============ S. AMERICA ============
+  "Brazil":           { flag:"🇧🇷", continent:"S. America",capital:"Brasília",      population:216400000,area:8515767, gdp:2127000000000, gdpPerCap:9830, coastline:7491,highest:2994,density:25,  lifeExpectancy:75.0,hdi:0.760,medianAge:33.5,urbanPct:87.0,internetPct:84.0,literacyPct:93.0,forestPct:59.0,renewablePct:83.0,co2PerCapita:2.2,birthRate:13.5,militaryPct:1.2,tourism:6.4,pressFree:0.62,currency:"BRL",language:"Portuguese",calling:"+55",govt:"Federal republic" },
+  "Colombia":         { flag:"🇨🇴", continent:"S. America",capital:"Bogotá",        population:52000000, area:1141748, gdp:343000000000,  gdpPerCap:6600, coastline:3208,highest:5775,density:46,  lifeExpectancy:77.0,hdi:0.758,medianAge:31.6,urbanPct:80.0,internetPct:76.0,literacyPct:95.0,forestPct:53.0,renewablePct:68.0,co2PerCapita:1.7,birthRate:14.0,militaryPct:3.4,tourism:4.4,pressFree:0.55,currency:"COP",language:"Spanish",calling:"+57",govt:"Presidential republic" },
+  "Argentina":        { flag:"🇦🇷", continent:"S. America",capital:"Buenos Aires",  population:46200000, area:2780400, gdp:487000000000,  gdpPerCap:10540,coastline:4989,highest:6960,density:17,  lifeExpectancy:77.0,hdi:0.849,medianAge:32.0,urbanPct:93.0,internetPct:87.0,literacyPct:99.0,forestPct:12.0,renewablePct:13.0,co2PerCapita:4.0,birthRate:16.5,militaryPct:0.9,tourism:7.4,pressFree:0.74,currency:"ARS",language:"Spanish",calling:"+54",govt:"Federal republic" },
+  "Peru":             { flag:"🇵🇪", continent:"S. America",capital:"Lima",          population:34000000, area:1285216, gdp:264000000000,  gdpPerCap:7770, coastline:3080,highest:6768,density:26,  lifeExpectancy:77.0,hdi:0.762,medianAge:29.0,urbanPct:78.0,internetPct:73.0,literacyPct:94.0,forestPct:56.0,renewablePct:55.0,co2PerCapita:1.5,birthRate:18.0,militaryPct:1.3,tourism:3.7,pressFree:0.60,currency:"PEN",language:"Spanish/Quechua",calling:"+51",govt:"Presidential republic" },
+  "Venezuela":        { flag:"🇻🇪", continent:"S. America",capital:"Caracas",       population:28300000, area:916445,  gdp:93000000000,   gdpPerCap:3290, coastline:2800,highest:4979,density:31,  lifeExpectancy:72.0,hdi:0.711,medianAge:29.0,urbanPct:88.0,internetPct:72.0,literacyPct:97.0,forestPct:53.0,renewablePct:65.0,co2PerCapita:6.0,birthRate:18.0,militaryPct:0.5,tourism:0.6,pressFree:0.20,currency:"VES",language:"Spanish",calling:"+58",govt:"Federal republic" },
+  "Chile":            { flag:"🇨🇱", continent:"S. America",capital:"Santiago",      population:19500000, area:756102,  gdp:301000000000,  gdpPerCap:15440,coastline:6435,highest:6893,density:26,  lifeExpectancy:80.0,hdi:0.860,medianAge:35.5,urbanPct:88.0,internetPct:90.0,literacyPct:99.0,forestPct:24.0,renewablePct:46.0,co2PerCapita:4.0,birthRate:12.0,militaryPct:1.7,tourism:5.7,pressFree:0.81,currency:"CLP",language:"Spanish",calling:"+56",govt:"Presidential republic" },
+  "Ecuador":          { flag:"🇪🇨", continent:"S. America",capital:"Quito",         population:18000000, area:276841,  gdp:115000000000,  gdpPerCap:6390, coastline:2237,highest:6263,density:65,  lifeExpectancy:77.0,hdi:0.740,medianAge:28.5,urbanPct:64.0,internetPct:70.0,literacyPct:93.0,forestPct:50.0,renewablePct:68.0,co2PerCapita:2.5,birthRate:18.0,militaryPct:2.0,tourism:2.4,pressFree:0.50,currency:"USD",language:"Spanish",calling:"+593",govt:"Presidential republic" },
+  "Bolivia":          { flag:"🇧🇴", continent:"S. America",capital:"La Paz / Sucre",population:12300000, area:1098581, gdp:43000000000,   gdpPerCap:3500, coastline:0,   highest:6542,density:11,  lifeExpectancy:72.0,hdi:0.703,medianAge:24.0,urbanPct:70.0,internetPct:67.0,literacyPct:94.0,forestPct:46.0,renewablePct:28.0,co2PerCapita:1.7,birthRate:21.0,militaryPct:1.5,tourism:1.4,pressFree:0.55,currency:"BOB",language:"Spanish/Quechua",calling:"+591",govt:"Presidential republic" },
+  "Paraguay":         { flag:"🇵🇾", continent:"S. America",capital:"Asunción",      population:7500000,  area:406752,  gdp:38000000000,   gdpPerCap:5070, coastline:0,   highest:842, density:18,  lifeExpectancy:74.0,hdi:0.731,medianAge:27.0,urbanPct:62.0,internetPct:78.0,literacyPct:94.0,forestPct:38.0,renewablePct:60.0,co2PerCapita:1.5,birthRate:20.0,militaryPct:0.9,tourism:1.4,pressFree:0.65,currency:"PYG",language:"Spanish/Guarani",calling:"+595",govt:"Presidential republic" },
+  "Uruguay":          { flag:"🇺🇾", continent:"S. America",capital:"Montevideo",    population:3400000,  area:176215,  gdp:77000000000,   gdpPerCap:22650,coastline:660, highest:514, density:19,  lifeExpectancy:78.0,hdi:0.830,medianAge:36.5,urbanPct:96.0,internetPct:88.0,literacyPct:99.0,forestPct:11.0,renewablePct:95.0,co2PerCapita:2.5,birthRate:13.0,militaryPct:1.7,tourism:3.0,pressFree:0.86,currency:"UYU",language:"Spanish",calling:"+598",govt:"Presidential republic" },
+  "Guyana":           { flag:"🇬🇾", continent:"S. America",capital:"Georgetown",    population:800000,   area:214969,  gdp:15000000000,   gdpPerCap:18750,coastline:459, highest:638, density:4,   lifeExpectancy:70.0,hdi:0.714,medianAge:26.0,urbanPct:27.0,internetPct:62.0,literacyPct:85.0,forestPct:84.0,renewablePct:45.0,co2PerCapita:3.0,birthRate:20.0,militaryPct:0.7,tourism:0.3,pressFree:0.70,currency:"GYD",language:"English",calling:"+592",govt:"Presidential republic" },
+  "Suriname":         { flag:"🇸🇷", continent:"S. America",capital:"Paramaribo",    population:600000,   area:163820,  gdp:3500000000,    gdpPerCap:5830, coastline:386, highest:1280,density:4,   lifeExpectancy:72.0,hdi:0.730,medianAge:29.0,urbanPct:66.0,internetPct:67.0,literacyPct:95.0,forestPct:93.0,renewablePct:18.0,co2PerCapita:3.5,birthRate:18.0,militaryPct:1.0,tourism:0.04,pressFree:0.75,currency:"SRD",language:"Dutch",calling:"+597",govt:"Presidential republic" },
+
+  // ============ OCEANIA ============
+  "Australia":        { flag:"🇦🇺", continent:"Oceania",  capital:"Canberra",      population:26500000, area:7692024, gdp:1724000000000, gdpPerCap:65060,coastline:25760,highest:2228,density:3,   lifeExpectancy:83.3,hdi:0.946,medianAge:37.5,urbanPct:86.0,internetPct:92.0,literacyPct:99.0,forestPct:17.0,renewablePct:24.0,co2PerCapita:15.0,birthRate:12.0,militaryPct:2.0,tourism:7.5,pressFree:0.81,currency:"AUD",language:"English",calling:"+61",govt:"Federal parliamentary monarchy" },
+  "Papua New Guinea": { flag:"🇵🇬", continent:"Oceania",  capital:"Port Moresby",  population:10100000, area:462840,  gdp:30000000000,   gdpPerCap:2970, coastline:5152,highest:4509,density:22,  lifeExpectancy:65.0,hdi:0.558,medianAge:22.5,urbanPct:13.0,internetPct:15.0,literacyPct:64.0,forestPct:74.0,renewablePct:50.0,co2PerCapita:1.0,birthRate:29.0,militaryPct:0.6,tourism:0.3,pressFree:0.55,currency:"PGK",language:"English/Tok Pisin",calling:"+675",govt:"Parliamentary monarchy" },
+  "New Zealand":      { flag:"🇳🇿", continent:"Oceania",  capital:"Wellington",    population:5200000,  area:268838,  gdp:247000000000,  gdpPerCap:47510,coastline:15334,highest:3724,density:19,  lifeExpectancy:82.5,hdi:0.941,medianAge:37.7,urbanPct:87.0,internetPct:96.0,literacyPct:99.0,forestPct:38.0,renewablePct:84.0,co2PerCapita:6.5,birthRate:12.0,militaryPct:1.5,tourism:3.7,pressFree:0.84,currency:"NZD",language:"English/Maori",calling:"+64",govt:"Parliamentary monarchy" },
+  "Fiji":             { flag:"🇫🇯", continent:"Oceania",  capital:"Suva",          population:900000,   area:18272,   gdp:5000000000,    gdpPerCap:5560, coastline:1129,highest:1324,density:49,  lifeExpectancy:67.0,hdi:0.730,medianAge:28.5,urbanPct:57.0,internetPct:55.0,literacyPct:99.0,forestPct:55.0,renewablePct:60.0,co2PerCapita:1.5,birthRate:21.0,militaryPct:1.0,tourism:0.5,pressFree:0.55,currency:"FJD",language:"English/Fijian",calling:"+679",govt:"Parliamentary republic" },
+  "Solomon Islands":  { flag:"🇸🇧", continent:"Oceania",  capital:"Honiara",       population:700000,   area:28896,   gdp:1700000000,    gdpPerCap:2430, coastline:5313,highest:2335,density:24,  lifeExpectancy:73.0,hdi:0.564,medianAge:21.0,urbanPct:23.0,internetPct:17.0,literacyPct:84.0,forestPct:78.0,renewablePct:67.0,co2PerCapita:0.4,birthRate:30.0,militaryPct:0.0,tourism:0.1,pressFree:0.65,currency:"SBD",language:"English",calling:"+677",govt:"Parliamentary monarchy" },
+  "Vanuatu":          { flag:"🇻🇺", continent:"Oceania",  capital:"Port Vila",     population:320000,   area:12189,   gdp:950000000,     gdpPerCap:2970, coastline:2528,highest:1877,density:26,  lifeExpectancy:72.0,hdi:0.614,medianAge:21.5,urbanPct:25.0,internetPct:30.0,literacyPct:87.0,forestPct:36.0,renewablePct:65.0,co2PerCapita:0.7,birthRate:28.0,militaryPct:0.0,tourism:0.2,pressFree:0.65,currency:"VUV",language:"Bislama/English/French",calling:"+678",govt:"Parliamentary republic" },
+  "Samoa":            { flag:"🇼🇸", continent:"Oceania",  capital:"Apia",          population:200000,   area:2842,    gdp:900000000,     gdpPerCap:4500, coastline:403, highest:1858,density:70,  lifeExpectancy:74.0,hdi:0.715,medianAge:22.0,urbanPct:17.0,internetPct:45.0,literacyPct:99.0,forestPct:60.0,renewablePct:65.0,co2PerCapita:1.0,birthRate:23.0,militaryPct:0.0,tourism:0.2,pressFree:0.74,currency:"WST",language:"Samoan/English",calling:"+685",govt:"Parliamentary republic" },
+  "Kiribati":         { flag:"🇰🇮", continent:"Oceania",  capital:"Tarawa",        population:130000,   area:811,     gdp:220000000,     gdpPerCap:1690, coastline:1143,highest:81,  density:160, lifeExpectancy:68.0,hdi:0.628,medianAge:23.0,urbanPct:56.0,internetPct:36.0,literacyPct:92.0,forestPct:15.0,renewablePct:70.0,co2PerCapita:0.5,birthRate:25.0,militaryPct:0.0,tourism:0.05,pressFree:0.65,currency:"AUD",language:"English/Gilbertese",calling:"+686",govt:"Presidential republic" },
+  "Tonga":            { flag:"🇹🇴", continent:"Oceania",  capital:"Nukuʻalofa",    population:100000,   area:747,     gdp:500000000,     gdpPerCap:5000, coastline:419, highest:1033,density:134, lifeExpectancy:71.0,hdi:0.745,medianAge:22.5,urbanPct:23.0,internetPct:48.0,literacyPct:99.0,forestPct:75.0,renewablePct:65.0,co2PerCapita:1.0,birthRate:23.0,militaryPct:0.7,tourism:0.05,pressFree:0.65,currency:"TOP",language:"English/Tongan",calling:"+676",govt:"Constitutional monarchy" },
+  "Micronesia":       { flag:"🇫🇲", continent:"Oceania",  capital:"Palikir",       population:100000,   area:702,     gdp:400000000,     gdpPerCap:4000, coastline:6742,highest:791, density:142, lifeExpectancy:67.0,hdi:0.628,medianAge:24.0,urbanPct:23.0,internetPct:35.0,literacyPct:90.0,forestPct:92.0,renewablePct:50.0,co2PerCapita:1.0,birthRate:22.0,militaryPct:0.0,tourism:0.05,pressFree:0.70,currency:"USD",language:"English",calling:"+691",govt:"Federal republic" },
+  "Marshall Islands": { flag:"🇲🇭", continent:"Oceania",  capital:"Majuro",        population:42000,    area:181,     gdp:260000000,     gdpPerCap:6190, coastline:3704,highest:10,  density:232, lifeExpectancy:65.0,hdi:0.638,medianAge:23.0,urbanPct:78.0,internetPct:38.0,literacyPct:98.0,forestPct:52.0,renewablePct:60.0,co2PerCapita:2.0,birthRate:24.0,militaryPct:0.0,tourism:0.02,pressFree:0.70,currency:"USD",language:"English/Marshallese",calling:"+692",govt:"Presidential republic" },
+  "Palau":            { flag:"🇵🇼", continent:"Oceania",  capital:"Ngerulmud",     population:18000,    area:459,     gdp:220000000,     gdpPerCap:12220,coastline:1519,highest:242, density:39,  lifeExpectancy:69.0,hdi:0.797,medianAge:34.0,urbanPct:82.0,internetPct:60.0,literacyPct:96.0,forestPct:88.0,renewablePct:18.0,co2PerCapita:11.0,birthRate:12.0,militaryPct:0.0,tourism:0.1,pressFree:0.74,currency:"USD",language:"English/Palauan",calling:"+680",govt:"Presidential republic" },
+  "Tuvalu":           { flag:"🇹🇻", continent:"Oceania",  capital:"Funafuti",      population:12000,    area:26,      gdp:55000000,      gdpPerCap:4580, coastline:24,  highest:5,   density:462, lifeExpectancy:64.0,hdi:0.641,medianAge:26.0,urbanPct:62.0,internetPct:46.0,literacyPct:96.0,forestPct:33.0,renewablePct:95.0,co2PerCapita:1.0,birthRate:23.0,militaryPct:0.0,tourism:0.005,pressFree:0.70,currency:"AUD",language:"English/Tuvaluan",calling:"+688",govt:"Parliamentary monarchy" },
+  "Nauru":            { flag:"🇳🇷", continent:"Oceania",  capital:"Yaren",         population:12000,    area:21,      gdp:150000000,     gdpPerCap:12500,coastline:30,  highest:71,  density:571, lifeExpectancy:60.0,hdi:0.459,medianAge:27.0,urbanPct:100.0,internetPct:65.0,literacyPct:99.0,forestPct:0.0,renewablePct:25.0,co2PerCapita:5.5,birthRate:24.0,militaryPct:0.0,tourism:0.005,pressFree:0.55,currency:"AUD",language:"English/Nauruan",calling:"+674",govt:"Parliamentary republic" },
+};
+
+/* ====================================================================
+   METRIC DEFINITIONS — 22 across 6 categories
+   ==================================================================== */
+const METRICS = {
+  geo: [
+    { key:"area",         label:"Total Area",          fmt:"int", unit:"km²",   bigger:true,  icon:"ruler",    source:"CIA World Factbook", year:"2024" },
+    { key:"coastline",    label:"Coastline",           fmt:"int", unit:"km",    bigger:true,  icon:"waves",    source:"CIA World Factbook", year:"2024" },
+    { key:"highest",      label:"Highest Point",       fmt:"int", unit:"m",     bigger:true,  icon:"mountain", source:"CIA World Factbook", year:"2024" },
+    { key:"density",      label:"Population Density",  fmt:"int", unit:"per km²",bigger:false, icon:"grid",    source:"UN WPP", year:"2024" },
+  ],
+  demo: [
+    { key:"population",   label:"Population",          fmt:"int", unit:"people",bigger:true,  icon:"users",   source:"UN World Population Prospects", year:"2024" },
+    { key:"lifeExpectancy",label:"Life Expectancy",    fmt:"dec", unit:"years", bigger:true,  icon:"heart",   source:"UN WPP", year:"2024" },
+    { key:"medianAge",    label:"Median Age",          fmt:"dec", unit:"years", bigger:false, icon:"user",    source:"UN WPP", year:"2024" },
+    { key:"urbanPct",     label:"Urban Population",    fmt:"pct", unit:"",      bigger:true,  icon:"city",    source:"UN WPP", year:"2024" },
+    { key:"birthRate",    label:"Birth Rate",          fmt:"dec", unit:"per 1000",bigger:false,icon:"family",  source:"UN WPP", year:"2024" },
+  ],
+  econ: [
+    { key:"gdp",          label:"GDP (nominal)",       fmt:"usd", unit:"",      bigger:true,  icon:"coins",   source:"IMF WEO", year:"2024", perCapKey:"gdpPerCap", perCapLabel:"GDP per Capita" },
+    { key:"gdpPerCap",    label:"GDP per Capita",      fmt:"int", unit:"USD",   bigger:true,  icon:"wallet",  source:"IMF WEO", year:"2024", mergedInto:"gdp" },
+    { key:"tourism",      label:"Tourism Arrivals",    fmt:"dec", unit:"million",bigger:true, icon:"plane",   source:"UNWTO", year:"2023" },
+    { key:"militaryPct",  label:"Military Spending",   fmt:"pct", unit:"of GDP",bigger:false, icon:"shield",  source:"SIPRI", year:"2023" },
+  ],
+  dev: [
+    { key:"hdi",          label:"HDI",                 fmt:"dec", unit:"",      bigger:true,  icon:"trend",   source:"UNDP HDR", year:"2023/24" },
+    { key:"literacyPct",  label:"Literacy Rate",       fmt:"pct", unit:"",      bigger:true,  icon:"book",    source:"UNESCO", year:"2023" },
+    { key:"internetPct",  label:"Internet Users",      fmt:"pct", unit:"",      bigger:true,  icon:"wifi",    source:"ITU", year:"2023" },
+  ],
+  env: [
+    { key:"forestPct",    label:"Forest Area",         fmt:"pct", unit:"",      bigger:true,  icon:"tree",    source:"FAO / World Bank", year:"2022" },
+    { key:"renewablePct", label:"Renewable Energy",    fmt:"pct", unit:"",      bigger:true,  icon:"bolt",    source:"IEA / World Bank", year:"2022" },
+    { key:"co2PerCapita", label:"CO₂ per Capita",      fmt:"dec", unit:"tonnes",bigger:false, icon:"factory", source:"Global Carbon Project", year:"2023", totalLabel:"CO₂ Emissions (total)" },
+  ],
+  soc: [
+    { key:"pressFree",    label:"Press Freedom Index", fmt:"dec", unit:"",      bigger:true,  icon:"news",    source:"Reporters Without Borders", year:"2024" },
+  ],
+};
+
+/* Small inline line-icon set — no emoji, single stroke color inherits currentColor */
+const ICONS = {
+  ruler:   '<path d="M3 16l5-5 3 3 8-8"/><path d="M14 6l2 2M11 9l2 2M8 12l2 2"/>',
+  waves:   '<path d="M2 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  mountain:'<path d="M3 20l6-11 4 6 2-3 6 8z"/>',
+  grid:    '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  users:   '<circle cx="9" cy="8" r="3.2"/><path d="M3 20v-1a6 6 0 0 1 12 0v1"/><circle cx="17.5" cy="9.5" r="2.4"/><path d="M15.5 20v-1a4.5 4.5 0 0 1 6.3-4.1"/>',
+  heart:   '<path d="M12 20s-7-4.4-9.5-9A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 9.5 5c-2.5 4.6-9.5 9-9.5 9z"/>',
+  user:    '<circle cx="12" cy="8" r="4"/><path d="M4 20v-1a8 8 0 0 1 16 0v1"/>',
+  city:    '<path d="M4 21V9l6-4v16M4 21h16M10 21V9l6 3v9"/><path d="M7 12h.01M7 15h.01M13 9h.01M13 12h.01M13 15h.01"/>',
+  family:  '<circle cx="7" cy="7" r="2.6"/><circle cx="17" cy="7" r="2.6"/><circle cx="12" cy="8.5" r="2"/><path d="M2 21v-1a5 5 0 0 1 8-4M22 21v-1a5 5 0 0 0-8-4M9 21v-1a3 3 0 0 1 6 0v1"/>',
+  coins:   '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M3 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><ellipse cx="17" cy="14" rx="4" ry="2"/>',
+  wallet:  '<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H8a2 2 0 0 1 0-4h11"/><circle cx="16" cy="14" r="1.2"/>',
+  plane:   '<path d="M10.5 21l1.5-5 6.5-6.5a2 2 0 0 0-2.8-2.8L9 13.2 4 11.7 2 13.5l4.7 2.3L9.2 21z"/>',
+  shield:  '<path d="M12 2l8 3v6c0 5-3.5 8.5-8 11-4.5-2.5-8-6-8-11V5z"/>',
+  trend:   '<path d="M3 17l5-6 4 3 7-9"/><path d="M14 5h5v5"/>',
+  book:    '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15A2.5 2.5 0 0 1 6.5 18H20"/>',
+  wifi:    '<path d="M2 8.5a16 16 0 0 1 20 0M5.5 12a11 11 0 0 1 13 0M9 15.5a6 6 0 0 1 6 0"/><circle cx="12" cy="19" r="1"/>',
+  tree:    '<path d="M12 22v-7"/><path d="M12 15c-4 0-6.5-2.4-6.5-6.3C9 8.7 11 6.5 12 3c1 3.5 3 5.7 6.5 5.7C18.5 12.6 16 15 12 15z"/>',
+  bolt:    '<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',
+  factory: '<path d="M3 21V10l5 3V10l5 3V8l6 3v10z"/><path d="M3 21h18"/>',
+  news:    '<rect x="3" y="4" width="14" height="16" rx="1"/><path d="M17 8h4v11a2 2 0 0 1-2 2H7"/><path d="M6 8h8M6 11h8M6 14h5"/>',
+};
+function iconSvg(key, size) {
+  size = size || 15;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[key] || ICONS.grid}</svg>`;
+}
+
+
+const CAT_ORDER = ["geo","demo","econ","dev","env","soc"];
+const CAT_LABELS = { geo:"Geography", demo:"People", econ:"Economy", dev:"Development", env:"Environment", soc:"Society" };
+
+// Flat list of all 22 metrics with category attached.
+const METRICS_FLAT = CAT_ORDER.flatMap(cat =>
+  METRICS[cat].map(m => Object.assign({ cat, catLabel: CAT_LABELS[cat] }, m))
+);
+
+// Precompute min/max per metric across all 195 countries, used to normalize
+// every metric onto a common 0-100 scale for the composite score.
+const METRIC_RANGES = {};
+METRICS_FLAT.forEach(m => {
+  const vals = Object.values(COUNTRIES).map(c => c[m.key]).filter(v => v != null && !isNaN(v) && v > 0);
+  if (!vals.length) return;
+  METRIC_RANGES[m.key] = { min: Math.min(...vals), max: Math.max(...vals) };
+});
+
+function categoryScore(cat, C) {
+  const metrics = METRICS[cat].filter(m => !m.mergedInto);
+  let total = 0, count = 0;
+  metrics.forEach(m => {
+    const v = C[m.key];
+    const r = METRIC_RANGES[m.key];
+    if (v == null || !r || r.max === r.min) return;
+    let s = (v - r.min) / (r.max - r.min) * 100;
+    if (!m.bigger) s = 100 - s;
+    total += s; count++;
+  });
+  return count ? total / count : null;
+}
+
+function compositeScore(C) {
+  const scores = CAT_ORDER.map(cat => categoryScore(cat, C)).filter(s => s != null);
+  return scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
+}
+
+function renderScorecards(A, B) {
+  const catScores = CAT_ORDER.map(cat => ({
+    cat, label: CAT_LABELS[cat], a: categoryScore(cat, A), b: categoryScore(cat, B)
+  }));
+
+  document.getElementById("scoreGrid").innerHTML = catScores.map(cs => {
+    const aW = cs.a != null ? cs.a : 0, bW = cs.b != null ? cs.b : 0;
+    const winner = Math.abs(aW - bW) < 1 ? "Tie" : (aW > bW ? pickA : pickB);
+    return `
+      <div class="score-card">
+        <div class="sc-cat">${cs.label}</div>
+        <div class="score-row a">
+          <span class="sr-name" title="${escapeHtml(pickA)}">${escapeHtml(pickA)}</span>
+          <span class="sr-track"><span class="sr-fill" style="width:${aW}%"></span></span>
+          <span class="sr-val">${cs.a != null ? aW.toFixed(0) : "—"}</span>
+        </div>
+        <div class="score-row b">
+          <span class="sr-name" title="${escapeHtml(pickB)}">${escapeHtml(pickB)}</span>
+          <span class="sr-track"><span class="sr-fill" style="width:${bW}%"></span></span>
+          <span class="sr-val">${cs.b != null ? bW.toFixed(0) : "—"}</span>
+        </div>
+        <div class="sc-winner">Leads: <strong>${escapeHtml(winner)}</strong></div>
+      </div>
+    `;
+  }).join("");
+
+  const compA = compositeScore(A), compB = compositeScore(B);
+  document.getElementById("compNameA").textContent = pickA;
+  document.getElementById("compNameB").textContent = pickB;
+  document.getElementById("compA").textContent = compA != null ? compA.toFixed(1) : "—";
+  document.getElementById("compB").textContent = compB != null ? compB.toFixed(1) : "—";
+  document.getElementById("compBarA").style.width = (compA || 0) + "%";
+  document.getElementById("compBarB").style.width = (compB || 0) + "%";
+  const lead = document.getElementById("compLead");
+  if (compA != null && compB != null) {
+    if (Math.abs(compA - compB) < 0.5) lead.textContent = `Dead even — both score ${compA.toFixed(1)} out of 100.`;
+    else if (compA > compB) lead.textContent = `${pickA} leads overall, ${compA.toFixed(1)} vs ${compB.toFixed(1)} out of 100.`;
+    else lead.textContent = `${pickB} leads overall, ${compB.toFixed(1)} vs ${compA.toFixed(1)} out of 100.`;
+  }
+}
+
+// Helper: returns 'a' if A wins, 'b' if B wins, 'tie' otherwise.
+function better(a, b, bigger) {
+  if (a == null || b == null) return "tie";
+  if (a === b) return "tie";
+  return bigger ? (a > b ? "a" : "b") : (a < b ? "a" : "b");
+}
+
+/* ====================================================================
+   STATE
+   ==================================================================== */
+let pickA = null, pickB = null;
+let currentContinent = "all";
+let currentCategory = "geo";
+let perCapitaMode = false;
+let diffOnlyMode = false;
+let pendingReveal = false;
+
+/* ====================================================================
+   INIT
+   ==================================================================== */
+function init() {
+  // Continent counts
+  const counts = { Asia:0, Europe:0, Africa:0, "N. America":0, "S. America":0, Oceania:0 };
+  for (const c of Object.values(COUNTRIES)) counts[c.continent]++;
+  document.getElementById("ctAsia").textContent = counts.Asia;
+  document.getElementById("ctEurope").textContent = counts.Europe;
+  document.getElementById("ctAfrica").textContent = counts.Africa;
+  document.getElementById("ctNA").textContent = counts["N. America"];
+  document.getElementById("ctSA").textContent = counts["S. America"];
+  document.getElementById("ctOc").textContent = counts.Oceania;
+  document.getElementById("ctAll").textContent = Object.keys(COUNTRIES).length;
+  document.getElementById("statCountries").textContent = Object.keys(COUNTRIES).length;
+
+  wireContinentFilter();
+  wirePickers();
+  wireUniversalSearch();
+  wireCategoryTabs();
+  wireGridControls();
+  wireEmptyQuick();
+  wireGateModal();
+
+  renderQuick("A");
+  renderQuick("B");
+
+  loadHash();
+}
+
+function wireGridControls() {
+  document.getElementById("perCapToggle").addEventListener("change", (e) => {
+    perCapitaMode = e.target.checked;
+    renderMetricRows();
+  });
+  document.getElementById("diffOnlyToggle").addEventListener("change", (e) => {
+    diffOnlyMode = e.target.checked;
+    renderMetricRows();
+  });
+}
+
+function wireEmptyQuick() {
+  document.querySelectorAll(".eq-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      pickA = chip.dataset.a; pickB = chip.dataset.b;
+      document.getElementById("searchA").value = pickA;
+      document.getElementById("searchB").value = pickB;
+      renderQuick("A"); renderQuick("B");
+      requestResult();
+    });
+  });
+}
+
+/* ====================================================================
+   SUBSCRIBE GATE
+   Shown once ever, on the person's very first result. After that it never
+   appears again on this device — it does not claim to verify a subscription.
+   ==================================================================== */
+function wireGateModal() {
+  document.getElementById("gateSubBtn").addEventListener("click", () => {
+    document.getElementById("gateContinueBtn").style.display = "block";
+  });
+  document.getElementById("gateContinueBtn").addEventListener("click", () => {
+    try { localStorage.setItem("ns_gate_seen", "1"); } catch (e) {}
+    closeGate();
+    if (pendingReveal) { pendingReveal = false; renderResultInner(); }
+  });
+}
+function openGate() {
+  document.getElementById("gateOverlay").classList.add("open");
+}
+function closeGate() {
+  document.getElementById("gateOverlay").classList.remove("open");
+}
+function requestResult() {
+  let seen = false;
+  try { seen = localStorage.getItem("ns_gate_seen") === "1"; } catch (e) {}
+  if (seen) { renderResultInner(); return; }
+  pendingReveal = true;
+  openGate();
+}
+
+function wireContinentFilter() {
+  document.querySelectorAll(".cont-chip").forEach(c => {
+    c.addEventListener("click", () => {
+      document.querySelectorAll(".cont-chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active");
+      currentContinent = c.dataset.cont;
+      renderQuick("A");
+      renderQuick("B");
+      showDrop("A", document.getElementById("searchA").value);
+      showDrop("B", document.getElementById("searchB").value);
+    });
+  });
+}
+
+function wireCategoryTabs() {
+  document.querySelectorAll(".cat-tab").forEach(t => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll(".cat-tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      currentCategory = t.dataset.cat;
+      renderMetricRows();
+    });
+  });
+}
+
+function wireUniversalSearch() {
+  const uni = document.getElementById("uniSearch");
+  uni.addEventListener("input", () => showUniResults(uni.value));
+  uni.addEventListener("focus", () => showUniResults(uni.value));
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".unibar")) document.getElementById("uniDrop").classList.remove("open");
+  });
+}
+
+function showUniResults(q) {
+  const drop = document.getElementById("uniDrop");
+  const ql = (q || "").trim().toLowerCase();
+  const list = Object.entries(COUNTRIES)
+    .filter(([n]) => !ql || n.toLowerCase().includes(ql))
+    .slice(0, 50);
+  if (!list.length) { drop.classList.remove("open"); return; }
+  drop.innerHTML = list.map(([n, c]) => `
+    <div class="unibar-row" data-name="${escapeHtml(n)}">
+      <span class="flag">${c.flag}</span>
+      <span class="nm">${n}</span>
+      <span class="cont-pill">${c.continent}</span>
+      <span class="meta">${fmtInt(c.population)}</span>
+    </div>
+  `).join("");
+  drop.querySelectorAll(".unibar-row").forEach(r => {
+    r.addEventListener("click", () => {
+      const name = r.dataset.name;
+      pickA = name;
+      pickB = pickB || pickOpposite(name);
+      document.getElementById("searchA").value = pickA;
+      document.getElementById("searchB").value = pickB || "";
+      document.getElementById("uniSearch").value = "";
+      drop.classList.remove("open");
+      renderQuick("A"); renderQuick("B");
+      if (pickA && pickB) requestResult();
+    });
+  });
+  drop.classList.add("open");
+}
+
+function pickOpposite(name) {
+  const candidates = Object.entries(COUNTRIES)
+    .filter(([n, c]) => n !== name && (currentContinent === "all" || c.continent === currentContinent))
+    .map(([n]) => n);
+  if (!candidates.length) return null;
+  // Pick something notably different in size
+  const aPop = COUNTRIES[name].population;
+  candidates.sort((x, y) => Math.abs(Math.log10(COUNTRIES[x].population / aPop)) < Math.abs(Math.log10(COUNTRIES[y].population / aPop)) ? 1 : -1);
+  return candidates[0];
+}
+
+function getFilteredCountries() {
+  if (currentContinent === "all") return Object.entries(COUNTRIES);
+  return Object.entries(COUNTRIES).filter(([, c]) => c.continent === currentContinent);
+}
+
+function renderQuick(side) {
+  const list = getFilteredCountries().filter(([n]) => n !== (side === "A" ? pickB : pickA));
+  const picks = list.slice(0, 5);
+  document.getElementById(`quick${side}`).innerHTML = picks
+    .map(([n]) => `<span class="chip" data-side="${side}" data-key="${escapeHtml(n)}">${escapeHtml(n)}</span>`)
+    .join("");
+  document.querySelectorAll(`#quick${side} .chip`).forEach(ch => {
+    ch.addEventListener("click", () => selectItem(side, ch.dataset.key));
+  });
+}
+
+function wirePickers() {
+  ["A", "B"].forEach(side => {
+    const input = document.getElementById(`search${side}`);
+    input.addEventListener("input", () => showDrop(side, input.value));
+    input.addEventListener("focus", () => showDrop(side, input.value));
+    document.addEventListener("click", e => {
+      if (!e.target.closest(`#pickers`) && !e.target.closest(`.dropdown`)) closeDrop(side);
+    });
+  });
+}
+
+let dropIdx = { A: -1, B: -1 };
+let dropList = { A: [], B: [] };
+
+function showDrop(side, q) {
+  const ql = (q || "").trim().toLowerCase();
+  const other = side === "A" ? pickB : pickA;
+  const list = getFilteredCountries()
+    .filter(([n]) => n !== other && (!ql || n.toLowerCase().includes(ql)))
+    .map(([n]) => n)
+    .slice(0, 30);
+  dropList[side] = list;
+  dropIdx[side] = -1;
+
+  const drop = document.getElementById(`drop${side}`);
+  if (!list.length) {
+    drop.innerHTML = `<div class="drop-empty">No countries in this continent</div>`;
+  } else {
+    drop.innerHTML = list.map(n => {
+      const c = COUNTRIES[n];
+      const sub = `${c.continent} · ${fmtInt(c.population)}`;
+      return `<div class="drop-item" data-key="${escapeHtml(n)}">
+        <span class="flag" style="font-size:18px">${c.flag}</span>
+        <span class="nm">${n}</span>
+        <span class="meta">${sub}</span>
+      </div>`;
+    }).join("");
+    drop.querySelectorAll(".drop-item").forEach(el => {
+      el.addEventListener("click", () => selectItem(side, el.dataset.key));
+    });
+  }
+  drop.classList.add("open");
+}
+
+function closeDrop(side) {
+  document.getElementById(`drop${side}`).classList.remove("open");
+}
+
+function selectItem(side, name) {
+  if (side === "A") pickA = name; else pickB = name;
+  document.getElementById(`search${side}`).value = name;
+  closeDrop(side);
+  renderQuick("A"); renderQuick("B");
+  if (pickA && pickB) requestResult();
+  else document.getElementById("result").classList.remove("show"),
+       document.getElementById("empty").style.display = "";
+}
+
+/* ====================================================================
+   RENDER RESULT
+   ==================================================================== */
+function renderResultInner() {
+  const A = COUNTRIES[pickA];
+  const B = COUNTRIES[pickB];
+
+  document.getElementById("empty").style.display = "none";
+  document.getElementById("result").classList.add("show");
+
+  // Head cards
+  document.getElementById("flagA").textContent = A.flag;
+  document.getElementById("flagB").textContent = B.flag;
+  document.getElementById("nameA").textContent = pickA;
+  document.getElementById("nameB").textContent = pickB;
+  document.getElementById("contA").textContent = A.continent;
+  document.getElementById("contB").textContent = B.continent;
+  document.getElementById("subA").textContent = `Capital: ${A.capital}`;
+  document.getElementById("subB").textContent = `Capital: ${B.capital}`;
+  document.getElementById("qa1").textContent = fmtInt(A.population);
+  document.getElementById("qa2").textContent = fmtUsd(A.gdp);
+  document.getElementById("qa3").textContent = A.hdi > 0 ? A.hdi.toFixed(3) : "—";
+  document.getElementById("qb1").textContent = fmtInt(B.population);
+  document.getElementById("qb2").textContent = fmtUsd(B.gdp);
+  document.getElementById("qb3").textContent = B.hdi > 0 ? B.hdi.toFixed(3) : "—";
+
+  // Info row
+  const infoKeys = ["currency", "language", "calling", "govt"];
+  document.getElementById("infoA").innerHTML = infoKeys.map(k =>
+    `<span class="inf"><strong style="color:var(--a)">${A[k] || "—"}</strong></span>`
+  ).join("");
+  document.getElementById("infoB").innerHTML = infoKeys.map(k =>
+    `<span class="inf"><strong style="color:var(--b)">${B[k] || "—"}</strong></span>`
+  ).join("");
+
+  // Reset to first category
+  currentCategory = "geo";
+  document.querySelectorAll(".cat-tab").forEach(t => t.classList.toggle("active", t.dataset.cat === "geo"));
+  renderMetricRows();
+
+  renderScorecards(A, B);
+  renderRadar(A, B);
+  renderRankings(A, B);
+  renderBenchTable(A, B);
+  renderFacts(A, B);
+  document.getElementById("similarResults").style.display = "none";
+
+  updateHash();
+}
+
+function renderMetricRows() {
+  const A = COUNTRIES[pickA];
+  const B = COUNTRIES[pickB];
+  const rawMetrics = METRICS[currentCategory].filter(m => !m.mergedInto);
+  let winA = 0, winB = 0, ties = 0;
+
+  // Show the per-capita toggle only for categories that actually have a toggleable metric.
+  const hasToggle = rawMetrics.some(m => m.perCapKey || m.totalLabel);
+  document.getElementById("perCapWrap").style.display = hasToggle ? "flex" : "none";
+
+  let shownCount = 0;
+  const rows = [];
+
+  rawMetrics.forEach(orig => {
+    // Resolve the effective metric definition for the current per-capita mode.
+    let m = orig, a, b;
+    if (orig.perCapKey) {
+      if (perCapitaMode) {
+        m = { key: orig.perCapKey, label: orig.perCapLabel, fmt: "int", unit: "USD", bigger: true, icon: "wallet", source: orig.source, year: orig.year };
+      }
+      a = A[m.key]; b = B[m.key];
+    } else if (orig.totalLabel) {
+      if (!perCapitaMode) {
+        m = { key: "__co2total", label: orig.totalLabel, fmt: "int", unit: "tonnes/yr", bigger: false, icon: orig.icon, source: orig.source, year: orig.year };
+        a = (A.co2PerCapita || 0) * (A.population || 0);
+        b = (B.co2PerCapita || 0) * (B.population || 0);
+      } else {
+        a = A[orig.key]; b = B[orig.key];
+      }
+    } else {
+      a = A[m.key]; b = B[m.key];
+    }
+
+    let aWin = false, bWin = false, tie = false;
+    if (!a || !b) tie = true;
+    else if (a === b) tie = true;
+    else if (m.bigger) { aWin = a > b; bWin = !aWin; }
+    else { aWin = a < b; bWin = !aWin; }
+    if (aWin) winA++; else if (bWin) winB++; else ties++;
+
+    const max = Math.max(Math.abs(a) || 0, Math.abs(b) || 0) || 1;
+    const aPct = (Math.abs(a) / max) * 100;
+    const bPct = (Math.abs(b) / max) * 100;
+    const ratio = (a > 0 && b > 0) ? (a > b ? `${(a/b).toFixed(2)}× larger` : `${(b/a).toFixed(2)}× smaller`) : "—";
+    const relDiff = (a && b) ? Math.abs(a - b) / max : 1;
+    const isNearTie = relDiff < 0.05;
+
+    if (diffOnlyMode && isNearTie) return; // skip near-ties when filter is on
+    shownCount++;
+
+    rows.push(`
+      <div class="mrow">
+        <div class="side a">
+          <div class="val ${aWin ? "win" : ""}">${formatVal(a, m)}</div>
+          <div class="mbar-track"><div class="mbar" style="width:${aPct}%"></div></div>
+        </div>
+        <div class="mcol">
+          <div class="mid-icon">${iconSvg(m.icon)}</div>
+          <div class="lbl">${m.label}</div>
+          <div class="diff-note">${ratio}</div>
+          <div class="metric-source">${m.source || ""}${m.source ? " · " : ""}${m.year || ""}</div>
+        </div>
+        <div class="side b">
+          <div class="val ${bWin ? "win" : ""}">${formatVal(b, m)}</div>
+          <div class="mbar-track"><div class="mbar" style="width:${bPct}%"></div></div>
+        </div>
+      </div>
+    `);
+  });
+
+  document.getElementById("metricRows").innerHTML = rows.join("") ||
+    `<div style="text-align:center; padding:24px; color:var(--text-mute); font-size:13px;">No metrics in this category clear a 5% difference. Turn off "Differences only" to see them all.</div>`;
+
+  const hint = document.getElementById("gridHint");
+  hint.textContent = diffOnlyMode ? `${shownCount} of ${rawMetrics.length} metrics shown` : "";
+
+  // Verdict (based on all metrics in the category, independent of the display filter)
+  document.getElementById("winA").textContent = winA;
+  document.getElementById("winB").textContent = winB;
+  document.getElementById("ties").textContent = ties;
+  document.getElementById("winASub").textContent = pickA;
+  document.getElementById("winBSub").textContent = pickB;
+
+  document.querySelectorAll(".vcard").forEach(c => c.classList.remove("win-ring"));
+  if (winA > winB) document.querySelector(".vcard.a").classList.add("win-ring");
+  else if (winB > winA) document.querySelector(".vcard.b").classList.add("win-ring");
+  else document.querySelector(".vcard.tie").classList.add("win-ring");
+}
+
+/* ====================================================================
+   RADAR CHART (8-metric)
+   ==================================================================== */
+function renderRadar(A, B) {
+  const keys = ["hdi", "lifeExpectancy", "internetPct", "urbanPct", "gdpPerCap", "literacyPct", "renewablePct", "forestPct"];
+  const labels = ["HDI", "Life Exp", "Internet", "Urban", "GDP/Cap", "Literacy", "Renewable", "Forest"];
+  const maxVals = [1, 90, 100, 100, 100000, 100, 100, 100];
+
+  const cx = 200, cy = 200, R = 130;
+  const N = keys.length;
+  const points = (vals, color) => {
+    return vals.map((v, i) => {
+      const angle = (Math.PI * 2 * i) / N - Math.PI / 2;
+      const r = R * Math.min(1, v / maxVals[i]);
+      return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
+    });
+  };
+
+  const aVals = keys.map(k => A[k] || 0);
+  const bVals = keys.map(k => B[k] || 0);
+  const aPts = points(aVals, "a");
+  const bPts = points(bVals, "b");
+
+  const gridLevels = [0.25, 0.5, 0.75, 1];
+  let gridSvg = "";
+  gridLevels.forEach(l => {
+    const pts = Array.from({length: N}, (_, i) => {
+      const angle = (Math.PI * 2 * i) / N - Math.PI / 2;
+      const x = cx + Math.cos(angle) * R * l;
+      const y = cy + Math.sin(angle) * R * l;
+      return `${x},${y}`;
+    }).join(" ");
+    gridSvg += `<polygon points="${pts}" fill="none" stroke="#1a1a24" stroke-width="1" />`;
+  });
+
+  let axisSvg = "";
+  for (let i = 0; i < N; i++) {
+    const angle = (Math.PI * 2 * i) / N - Math.PI / 2;
+    const x = cx + Math.cos(angle) * R;
+    const y = cy + Math.sin(angle) * R;
+    const lx = cx + Math.cos(angle) * (R + 22);
+    const ly = cy + Math.sin(angle) * (R + 22);
+    axisSvg += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#1a1a24" stroke-width="1" />`;
+    axisSvg += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" fill="#9a9aaa" font-size="10" font-weight="500">${labels[i]}</text>`;
+  }
+
+  const aPath = aPts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ") + " Z";
+  const bPath = bPts.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ") + " Z";
+
+  document.getElementById("radarChart").innerHTML = `
+    <svg viewBox="0 0 400 400" style="width:100%; max-width:400px; display:block; margin:0 auto;">
+      ${gridSvg}
+      ${axisSvg}
+      <path d="${bPath}" fill="rgba(217,138,61,0.20)" stroke="#d98a3d" stroke-width="2" />
+      <path d="${aPath}" fill="rgba(79,124,255,0.25)" stroke="#4f7cff" stroke-width="2" />
+      ${aPts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#4f7cff" />`).join("")}
+      ${bPts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#d98a3d" />`).join("")}
+      <text x="${cx}" y="${cy + R + 38}" text-anchor="middle" fill="#4f7cff" font-size="11" font-weight="700">${pickA}</text>
+      <text x="${cx}" y="${cy + R + 54}" text-anchor="middle" fill="#d98a3d" font-size="11" font-weight="700">${pickB}</text>
+    </svg>
+  `;
+}
+
+/* ====================================================================
+   GLOBAL RANKINGS (lower rank = better when bigger=true; invert if !bigger)
+   ==================================================================== */
+function renderRankings(A, B) {
+  const items = Object.entries(COUNTRIES);
+  const keys = [
+    { key:"population", label:"Population" },
+    { key:"gdp",        label:"GDP" },
+    { key:"area",       label:"Area" },
+    { key:"lifeExpectancy", label:"Life Expectancy" },
+    { key:"hdi",        label:"HDI" },
+    { key:"internetPct",label:"Internet" },
+    { key:"renewablePct", label:"Renewable Energy" },
+  ];
+
+  const rows = keys.map(k => {
+    const sorted = items.slice().sort((a, b) => {
+      const av = a[1][k.key] || 0;
+      const bv = b[1][k.key] || 0;
+      return bv - av; // higher value = better rank
+    });
+    const rankA = sorted.findIndex(([n]) => n === pickA) + 1;
+    const rankB = sorted.findIndex(([n]) => n === pickB) + 1;
+    const N = sorted.length;
+    const pctA = (1 - (rankA - 1) / (N - 1)) * 100;
+    const pctB = (1 - (rankB - 1) / (N - 1)) * 100;
+
+    return `
+      <div class="rank-row">
+        <span class="metric-name">${k.label}</span>
+        <div class="rank-track">
+          <div class="rank-fill-a" style="width:${pctA}%"></div>
+          <div class="rank-fill-b" style="width:${pctB}%; opacity:0.55;"></div>
+        </div>
+        <span class="rank-val">#${rankA} / #${rankB}</span>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("rankList").innerHTML = rows;
+}
+
+/* ====================================================================
+   BENCHMARK TABLE
+   ==================================================================== */
+function renderBenchTable(A, B) {
+  const benchKeys = [
+    { key:"lifeExpectancy", label:"Life Expectancy", fmt:"dec" },
+    { key:"hdi", label:"HDI", fmt:"dec" },
+    { key:"internetPct", label:"Internet %", fmt:"pct" },
+    { key:"urbanPct", label:"Urban %", fmt:"pct" },
+    { key:"renewablePct", label:"Renewable %", fmt:"pct" },
+  ];
+
+  const regionAvg = (key) => {
+    const items = Object.values(COUNTRIES).filter(c => c.continent === A.continent && COUNTRIES[pickA][key] > 0);
+    return items.reduce((s, c) => s + (c[key] || 0), 0) / items.length;
+  };
+  const regionAvgB = (key) => {
+    const items = Object.values(COUNTRIES).filter(c => c.continent === B.continent && COUNTRIES[pickB][key] > 0);
+    return items.reduce((s, c) => s + (c[key] || 0), 0) / items.length;
+  };
+  const worldAvg = (key) => {
+    const items = Object.values(COUNTRIES).filter(c => (c[key] || 0) > 0);
+    return items.reduce((s, c) => s + c[key], 0) / items.length;
+  };
+
+  const fmt = (v, k) => formatVal(v, { fmt: k.fmt });
+
+  const rows = benchKeys.map(k => {
+    const av = A[k.key], bv = B[k.key];
+    const rA = regionAvg(k.key), rB = regionAvgB(k.key);
+    const wA = worldAvg(k.key);
+    const aBetter = av > bv;
+    return `
+      <tr>
+        <td>${k.label}</td>
+        <td class="${aBetter ? "better-a" : ""}">${fmt(av, k)}</td>
+        <td class="region">${fmt(rA, k)}</td>
+        <td class="world">${fmt(wA, k)}</td>
+        <td class="${!aBetter ? "better-b" : ""}">${fmt(bv, k)}</td>
+        <td class="region">${fmt(rB, k)}</td>
+        <td class="world">${fmt(worldAvg(k.key), k)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  document.querySelector("#benchTable tbody").innerHTML = rows;
+}
+
+/* ====================================================================
+   FACTS
+   ==================================================================== */
+function renderFacts(A, B) {
+  const facts = [];
+
+  // HDI gap
+  if (Math.abs(A.hdi - B.hdi) > 0.15) {
+    const higher = A.hdi > B.hdi ? pickA : pickB;
+    const hdi = A.hdi > B.hdi ? A.hdi : B.hdi;
+    facts.push({ who: "tie", txt: `<strong>${higher}</strong> has a much higher Human Development Index (<strong>${hdi.toFixed(3)}</strong>) — indicating significantly better life expectancy, education, and income.` });
+  }
+
+  // Population ratio
+  if (A.population && B.population) {
+    const ratio = A.population > B.population ? A.population / B.population : B.population / A.population;
+    if (ratio >= 5) {
+      const bigger = A.population > B.population ? pickA : pickB;
+      facts.push({ who: A.population > B.population ? "a" : "b", txt: `<strong>${bigger}</strong> has <strong>${ratio.toFixed(1)}× more people</strong> than the other — among the largest population gaps in any comparison.` });
+    }
+  }
+
+  // CO2
+  if (A.co2PerCapita && B.co2PerCapita) {
+    const ratio = A.co2PerCapita > B.co2PerCapita ? A.co2PerCapita / B.co2PerCapita : B.co2PerCapita / A.co2PerCapita;
+    if (ratio >= 5) {
+      const higher = A.co2PerCapita > B.co2PerCapita ? pickA : pickB;
+      facts.push({ who: A.co2PerCapita > B.co2PerCapita ? "a" : "b", txt: `<strong>${higher}</strong> emits <strong>${ratio.toFixed(1)}× more CO₂ per person</strong> annually — among the world's heaviest carbon footprints per capita.` });
+    }
+  }
+
+  // Renewable
+  if (A.renewablePct && B.renewablePct && (A.renewablePct >= 90 || B.renewablePct >= 90)) {
+    const green = A.renewablePct >= 90 ? pickA : pickB;
+    facts.push({ who: "tie", txt: `<strong>${green}</strong> runs on <strong>90%+ renewable energy</strong> — among the world's greenest grids.` });
+  }
+
+  // Press freedom
+  if (A.pressFree && B.pressFree && Math.abs(A.pressFree - B.pressFree) > 0.4) {
+    const freer = A.pressFree > B.pressFree ? pickA : pickB;
+    facts.push({ who: "tie", txt: `<strong>${freer}</strong> scores significantly higher on the <strong>Press Freedom Index</strong> — journalists operate with much more independence.` });
+  }
+
+  // Internet
+  if (A.internetPct && B.internetPct && Math.abs(A.internetPct - B.internetPct) > 40) {
+    const higher = A.internetPct > B.internetPct ? pickA : pickB;
+    facts.push({ who: A.internetPct > B.internetPct ? "a" : "b", txt: `<strong>${higher}</strong> has <strong>${Math.max(A.internetPct, B.internetPct).toFixed(0)}% internet penetration</strong> — a major digital divide between these countries.` });
+  }
+
+  // Life expectancy gap
+  if (A.lifeExpectancy && B.lifeExpectancy && Math.abs(A.lifeExpectancy - B.lifeExpectancy) > 12) {
+    const longer = A.lifeExpectancy > B.lifeExpectancy ? pickA : pickB;
+    facts.push({ who: "tie", txt: `People in <strong>${longer}</strong> live <strong>${Math.abs(A.lifeExpectancy - B.lifeExpectancy).toFixed(1)} years longer</strong> on average — a major health outcome gap.` });
+  }
+
+  // Tourism
+  if (A.tourism && B.tourism && (A.tourism >= 50 || B.tourism >= 50)) {
+    const tourist = A.tourism > B.tourism ? pickA : pickB;
+    facts.push({ who: "tie", txt: `<strong>${tourist}</strong> receives <strong>${Math.max(A.tourism, B.tourism).toFixed(1)}M tourists/year</strong> — one of the world's most-visited countries.` });
+  }
+
+  document.getElementById("facts").innerHTML = facts.slice(0, 6).map(f => `
+    <div class="fact ${f.who}">
+      <div class="who">${f.who === "tie" ? "Insight" : "Side " + f.who.toUpperCase()}</div>
+      <div class="txt">${f.txt}</div>
+    </div>
+  `).join("");
+}
+
+/* ====================================================================
+   ACTIONS
+   ==================================================================== */
+function swapAB() {
+  [pickA, pickB] = [pickB, pickA];
+  document.getElementById("searchA").value = pickA || "";
+  document.getElementById("searchB").value = pickB || "";
+  if (pickA && pickB) requestResult();
+}
+
+function randomPair() {
+  const list = getFilteredCountries().map(([n]) => n);
+  if (list.length < 2) return;
+  let a, b;
+  do { a = list[Math.floor(Math.random() * list.length)]; } while (a === pickB);
+  do { b = list[Math.floor(Math.random() * list.length)]; } while (b === a);
+  pickA = a; pickB = b;
+  document.getElementById("searchA").value = pickA;
+  document.getElementById("searchB").value = pickB;
+  renderQuick("A"); renderQuick("B");
+  requestResult();
+}
+
+function shareLink() {
+  // Legacy — kept only so any stale callers don't throw. Now redirects to download.
+  toggleDownloadMenu(new Event('click'));
+}
+
+/* ====================================================================
+   DOWNLOAD REPORT
+   Generates a self-contained HTML page that looks exactly like the
+   on-screen tool, then triggers a browser download.
+   ==================================================================== */
+function toggleDownloadMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById("dlMenu");
+  const wasOpen = menu.classList.contains("open");
+  document.querySelectorAll(".dl-menu").forEach(m => m.classList.remove("open"));
+  if (!wasOpen) menu.classList.add("open");
+}
+
+document.addEventListener("click", (e) => {
+  const menu = document.getElementById("dlMenu");
+  if (menu && !menu.contains(e.target) && e.target.id !== "dlBtn") {
+    menu.classList.remove("open");
+  }
+});
+
+function stylesToString() {
+  // Pull the live <style> block out of the current doc verbatim — the
+  // downloaded report picks up the same look without extra duplication.
+  const liveStyle = Array.from(document.styleSheets).find(s => {
+    try { return s.href === null || s.href === ""; } catch { return false; }
+  });
+  if (!liveStyle) return "";
+  return Array.from(liveStyle.cssRules).map(r => r.cssText).join("\n");
+}
+
+function buildReportHTML(extraHead = "") {
+  const resultEl = document.getElementById("result");
+  // Clone the live result so we can manipulate it safely
+  const clone = resultEl.cloneNode(true);
+  // Remove the "Find similar countries" panel from the report
+  const sim = clone.querySelector("#similarResults");
+  if (sim) sim.remove();
+
+  const A = COUNTRIES[pickA], B = COUNTRIES[pickB];
+  const css = stylesToString();
+  const dateStr = new Date().toLocaleString("en-US", {
+    year: "numeric", month: "long", day: "numeric",
+    hour: "2-digit", minute: "2-digit"
+  });
+
+  return `<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NationScope Report — ${escapeHtml(pickA)} vs ${escapeHtml(pickB)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+${css}
+.report-doc-header {
+  padding: 22px 0 18px; border-bottom: 2px solid var(--line); margin-bottom: 4px;
+}
+.report-doc-header .kicker {
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-mute); font-weight: 700;
+}
+.report-doc-header h1 {
+  font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); margin-top: 6px;
+}
+.report-doc-header .doc-sub { font-size: 12.5px; color: var(--text-dim); margin-top: 6px; }
+.report-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 18px 0 8px; padding: 14px 18px;
+  background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px;
+}
+.report-meta .left { display: flex; align-items: center; gap: 12px; }
+.report-meta .report-flag-a {
+  font-size: 22px; padding: 6px 10px; border-radius: 9px;
+  background: rgba(79, 124, 255, 0.15); border: 1px solid rgba(79, 124, 255, 0.3);
+}
+.report-meta .report-vs {
+  font-weight: 800; font-size: 13px; color: var(--text-mute);
+  padding: 6px 10px; border-radius: 9px;
+  background: var(--bg-elev); border: 1px solid var(--line);
+}
+.report-meta .report-flag-b {
+  font-size: 22px; padding: 6px 10px; border-radius: 9px;
+  background: rgba(217, 138, 61, 0.15); border: 1px solid rgba(217, 138, 61, 0.3);
+}
+.report-meta .right { font-size: 11px; color: var(--text-mute); }
+.report-meta .right strong { color: var(--text-dim); display: block; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2px; }
+</style>
+${extraHead}
+</head><body>
+<div class="wrap">
+  <div class="report-doc-header">
+    <div class="kicker">NationScope · Exported comparison report</div>
+    <h1>${escapeHtml(pickA)} vs ${escapeHtml(pickB)}</h1>
+    <div class="doc-sub">Generated ${dateStr} · Data current as of 2023–2024 · Sources: UN, World Bank, IMF, UNDP, ITU, RSF</div>
+  </div>
+  <div class="report-meta">
+    <div class="left">
+      <span class="report-flag-a">${A.flag}</span>
+      <span class="report-vs">VS</span>
+      <span class="report-flag-b">${B.flag}</span>
+    </div>
+    <div class="right">
+      <strong>Generated</strong>
+      ${dateStr}
+    </div>
+  </div>
+  ${clone.outerHTML}
+  <footer>
+    <div class="footer-bottom">
+      <strong>NationScope</strong> · Independent data compilation for comparison and educational use, not official statistics · Not affiliated with the UN, World Bank, or IMF
+    </div>
+  </footer>
+</div>
+</body></html>`;
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+}
+
+function safeFilePart(s) {
+  return String(s || "country").replace(/[^a-z0-9_\-]+/gi, "_").slice(0, 48);
+}
+
+function downloadHTMLReport() {
+  document.getElementById("dlMenu").classList.remove("open");
+  if (!pickA || !pickB) { alert("Pick two countries first."); return; }
+  const html = buildReportHTML();
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  triggerDownload(blob,
+    `nationscope_${safeFilePart(pickA)}_vs_${safeFilePart(pickB)}.html`);
+  flashButton("dlBtn", "✓ Saved");
+}
+
+function downloadJSONReport() {
+  document.getElementById("dlMenu").classList.remove("open");
+  if (!pickA || !pickB) { alert("Pick two countries first."); return; }
+  const A = COUNTRIES[pickA], B = COUNTRIES[pickB];
+  const payload = {
+    generatedAt: new Date().toISOString(),
+    a: { name: pickA, ...A },
+    b: { name: pickB, ...B },
+    headToHead: METRICS_FLAT.map(m => ({
+      key: m.key, label: m.label,
+      category: m.cat,
+      a: A[m.key], b: B[m.key],
+      better: better(A[m.key], B[m.key], m.bigger),
+      formatted: { a: formatVal(A[m.key], m), b: formatVal(B[m.key], m) }
+    }))
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  triggerDownload(blob,
+    `nationscope_${safeFilePart(pickA)}_vs_${safeFilePart(pickB)}.json`);
+  flashButton("dlBtn", "✓ Saved");
+}
+
+function downloadPNGReport() {
+  document.getElementById("dlMenu").classList.remove("open");
+  if (!pickA || !pickB) { alert("Pick two countries first."); return; }
+  flashButton("dlBtn", "Rendering…");
+
+  // Lazy-load html2canvas so the page stays lean for users who never download.
+  if (window.html2canvas) { runPNG(); return; }
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+  s.onload = runPNG;
+  s.onerror = () => alert("Couldn't load the image renderer. Check your connection and try the HTML option.");
+  document.head.appendChild(s);
+}
+
+function runPNG() {
+  const target = document.getElementById("result");
+  html2canvas(target, {
+    backgroundColor: "#07070c",
+    scale: 2,
+    useCORS: true,
+    logging: false,
+  }).then(canvas => {
+    canvas.toBlob(blob => {
+      if (!blob) { alert("Render failed."); return; }
+      triggerDownload(blob,
+        `nationscope_${safeFilePart(pickA)}_vs_${safeFilePart(pickB)}.png`);
+      flashButton("dlBtn", "✓ Image saved");
+    }, "image/png");
+  });
+}
+
+function flashButton(id, msg) {
+  const btn = document.getElementById(id);
+  if (!btn) return;
+  const orig = btn.innerHTML;
+  btn.innerHTML = msg;
+  setTimeout(() => btn.innerHTML = orig, 1600);
+}
+
+function compareSimilar() {
+  const A = COUNTRIES[pickA];
+  const B = COUNTRIES[pickB];
+  // Score similarity to A across all 22 metrics
+  const scores = Object.entries(COUNTRIES)
+    .filter(([n]) => n !== pickA)
+    .map(([n, c]) => {
+      let score = 0;
+      let count = 0;
+      for (const cat of CAT_ORDER) {
+        for (const m of METRICS[cat]) {
+          const av = A[m.key], cv = c[m.key];
+          if (!av || !cv) continue;
+          const denom = Math.max(Math.abs(av), Math.abs(cv), 1);
+          score += 1 - Math.abs(av - cv) / denom;
+          count++;
+        }
+      }
+      return { name: n, score: score / count, data: c };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  const html = `
+    <div class="bench">
+      <h3>Countries most similar to ${pickA}</h3>
+      <p class="sub">Based on similarity across all 22 metrics.</p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+        ${scores.map(s => `
+          <div style="background: var(--bg-elev); border:1px solid var(--line-soft); border-radius:10px; padding:12px;">
+            <div style="font-size:24px; margin-bottom:6px;">${s.data.flag}</div>
+            <div style="font-weight:700; font-size:14px;">${s.name}</div>
+            <div style="font-size:11px; color:var(--text-mute); margin-top:4px;">${s.data.continent}</div>
+            <div style="font-size:11px; color:var(--a); margin-top:6px; font-family:'JetBrains Mono',monospace;">${(s.score * 100).toFixed(1)}% similar</div>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+  const el = document.getElementById("similarResults");
+  el.innerHTML = html;
+  el.style.display = "block";
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ====================================================================
+   HASH
+   ==================================================================== */
+function updateHash() {
+  const hash = `#${encodeURIComponent(pickA)}/${encodeURIComponent(pickB)}`;
+  history.replaceState(null, "", hash);
+}
+function loadHash() {
+  const h = location.hash.replace(/^#/, "");
+  if (!h) return;
+  const [a, b] = h.split("/").map(decodeURIComponent);
+  if (COUNTRIES[a] && COUNTRIES[b]) {
+    pickA = a; pickB = b;
+    document.getElementById("searchA").value = a;
+    document.getElementById("searchB").value = b;
+    renderQuick("A"); renderQuick("B");
+    requestResult();
+  }
+}
+
+/* ====================================================================
+   FORMATTERS
+   ==================================================================== */
+function fmtInt(n) {
+  if (n === 0 || !n) return "—";
+  if (n >= 1e9) return (n / 1e9).toFixed(n >= 1e10 ? 1 : 2) + "B";
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 1e4 ? 0 : 1) + "K";
+  return n.toString();
+}
+function fmtUsd(n) {
+  if (!n) return "—";
+  if (n >= 1e12) return "$" + (n / 1e12).toFixed(2) + "T";
+  if (n >= 1e9)  return "$" + (n / 1e9).toFixed(2)  + "B";
+  if (n >= 1e6)  return "$" + (n / 1e6).toFixed(2)  + "M";
+  if (n >= 1e3)  return "$" + (n / 1e3).toFixed(1)  + "K";
+  return "$" + n;
+}
+function fmtDec(n) {
+  if (!n) return "—";
+  if (n >= 100) return n.toFixed(0);
+  if (n >= 10)  return n.toFixed(1);
+  if (n >= 1)   return n.toFixed(2);
+  return n.toString();
+}
+function fmtPct(n) {
+  if (n === undefined || n === null) return "—";
+  return n.toFixed(1) + "%";
+}
+function formatVal(n, m) {
+  if (n === undefined || n === null) return "—";
+  if (n === 0 && m.key !== "population" && m.key !== "gdp" && m.key !== "area") return "0";
+  const unit = m.unit ? " " + m.unit : "";
+  switch (m.fmt) {
+    case "int": return fmtInt(n) + unit;
+    case "dec": return fmtDec(n) + unit;
+    case "usd": return fmtUsd(n);
+    case "pct": return fmtPct(n);
+    default:    return n + unit;
+  }
+}
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+init();
+</script>
+</body>
+</html>
