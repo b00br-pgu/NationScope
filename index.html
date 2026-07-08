@@ -56,7 +56,13 @@
 
   a { color: var(--a-2); text-decoration: none; }
 
+  html, body { max-width: 100%; overflow-x: hidden; }
   .wrap { max-width: 1400px; margin: 0 auto; padding: 24px 28px 80px; }
+  .ad-slot { max-width: 100%; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+  .ad-leaderboard { display: flex; }
+  @media (max-width: 760px) {
+    .ad-leaderboard { display: none; }
+  }
 
   /* ---------- Top bar ---------- */
   .topbar {
@@ -703,6 +709,20 @@
     </div>
   </div>
 
+  <!-- Ad: Leaderboard 728x90 (hidden on mobile to prevent layout stretch) -->
+  <div class="ad-slot ad-leaderboard" style="margin:14px 0;">
+    <script>
+      atOptions = {
+        'key' : '726df8cf92931ea80cb706526e3a4ea3',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script src="https://www.highperformanceformat.com/726df8cf92931ea80cb706526e3a4ea3/invoke.js"></script>
+  </div>
+
   <!-- Hero -->
   <header class="hero">
     <h1>Country <span class="grad">comparison</span> tool</h1>
@@ -756,6 +776,34 @@
       </div>
     </div>
   </section>
+
+  <!-- Ad: 300x250 + 320x50 -->
+  <div class="ad-slot" style="flex-wrap:wrap; gap:14px; margin:14px 0;">
+    <div>
+      <script>
+        atOptions = {
+          'key' : 'f31a91105425d1572a38faa245da3b13',
+          'format' : 'iframe',
+          'height' : 250,
+          'width' : 300,
+          'params' : {}
+        };
+      </script>
+      <script src="https://www.highperformanceformat.com/f31a91105425d1572a38faa245da3b13/invoke.js"></script>
+    </div>
+    <div>
+      <script>
+        atOptions = {
+          'key' : 'c9750a21dca6228ae3dd53e02f59e2a8',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://www.highperformanceformat.com/c9750a21dca6228ae3dd53e02f59e2a8/invoke.js"></script>
+    </div>
+  </div>
 
   <!-- Result -->
   <div class="result" id="result">
@@ -2325,5 +2373,10 @@ function escapeHtml(s) {
 
 init();
 </script>
+
+<!-- Ad: effectivecpmnetwork native -->
+<script async="async" data-cfasync="false" src="https://pl30253271.effectivecpmnetwork.com/b60c8525fa7e9c53f195400ca69c4b5c/invoke.js"></script>
+<div id="container-b60c8525fa7e9c53f195400ca69c4b5c"></div>
+
 </body>
 </html>
